@@ -164,6 +164,14 @@
     .consent-choice label { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin-bottom:10px; }
     .consent-choice input { width:auto; margin-top:7px; transform:scale(1.2); }
     textarea.long { min-height:220px; }
+    .upload-bar {
+      position:fixed; top:0; left:0; right:0; z-index:50; padding:8px 14px; font-size:14px;
+      text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.12);
+    }
+    .upload-bar .ur { font-size:15px; line-height:1.9; text-align:center; }
+    .upload-bar.busy { background:#fff7e0; color:#6b4e00; }
+    .upload-bar.ok { background:#e8f5ee; color:var(--good); }
+    .upload-bar.err { background:#fbecec; color:var(--bad); }
     footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
     footer a, .about a { color:var(--blue); }
     .about { text-align:left; margin:16px auto 0; max-width:720px; border-top:1px solid var(--line); padding-top:12px; }
@@ -657,6 +665,20 @@
 
   <iframe name="submissionFrame" id="submissionFrame" title="Submission response" class="hidden"></iframe>
 
+  <!-- Background saving of Translate & record answers -->
+  <div id="uploadBar" class="upload-bar hidden" role="status" aria-live="polite"></div>
+  <iframe name="queueFrame" id="queueFrame" title="Background upload" class="hidden"></iframe>
+  <form id="queueForm" class="hidden" action="https://script.google.com/macros/s/AKfycbxLznMWthZTOPp_Hx3fK_9-FSQO3MxV-YtnaNXQ9VfWiJvM5GWLotQ21IRgMWhyrVchZw/exec"
+        method="post" target="queueFrame" accept-charset="UTF-8">
+    <input type="hidden" name="action" value="contribute">
+    <input type="hidden" name="contributorId"><input type="hidden" name="accessKey">
+    <input type="hidden" name="promptId"><input type="hidden" name="roman">
+    <input type="hidden" name="persoArabic"><input type="hidden" name="tibetan">
+    <input type="hidden" name="hasAudio" value="yes"><input type="hidden" name="audio">
+    <input type="hidden" name="mimeType"><input type="hidden" name="durationSeconds">
+    <input type="hidden" name="formElapsedMs"><input type="hidden" name="clientRef">
+  </form>
+
   <!-- Loads the list of prompts (read-only; uses the contributor's key). -->
   <form id="promptsForm" class="hidden"
         action="https://script.google.com/macros/s/AKfycbxLznMWthZTOPp_Hx3fK_9-FSQO3MxV-YtnaNXQ9VfWiJvM5GWLotQ21IRgMWhyrVchZw/exec"
@@ -959,6 +981,8 @@
     window.addEventListener("message", function (event) {
       if (!isTrustedBackendOrigin(event.origin)) return;
       if (!event.data || event.data.type !== "PURGI_BACKEND_RESULT") return;
+      const reply = event.data.data || {};
+      if (reply.clientRef) { onQueueReply(reply); return; }
       if (!pending) return;
       const kind = pending.kind;
       clearPending();
@@ -1422,6 +1446,111 @@
       });
     }
 
+    /* ---------- Background saving (Translate & record) ----------
+     * Google takes several seconds to save each recording. Instead of making the
+     * volunteer wait, answers go into a queue and are uploaded one at a time while
+     * the next prompt is already on screen.
+     */
+    const uploadQueue = [];
+    let inFlight = null, lastSendAt = 0, retryNote = false, barTimer = null;
+    const QUEUE_GAP_MS = 2600;          // server accepts one save per person every 2 seconds
+    const QUEUE_TIMEOUT_MS = 120000;
+    const QUEUE_MAX_TRIES = 4;
+
+    function setBar(kind, en, ur) {
+      const bar = $("uploadBar");
+      clearTimeout(barTimer);
+      if (!kind) { bar.className = "upload-bar hidden"; makeRoomForBar(); return; }
+      bar.className = "upload-bar " + kind;
+      setBi(bar, en, ur);
+      makeRoomForBar();
+      if (kind === "ok") barTimer = setTimeout(function () { setBar(""); }, 4000);
+    }
+
+    // Push the page down by the bar's height so the bar never covers anything.
+    function makeRoomForBar() {
+      const bar = $("uploadBar");
+      const h = bar.classList.contains("hidden") ? 0 : bar.offsetHeight;
+      document.body.style.paddingTop = h + "px";
+      document.documentElement.style.scrollPaddingTop = h + "px";
+    }
+    window.addEventListener("resize", makeRoomForBar);
+
+    function updateBar() {
+      const n = uploadQueue.length;
+      if (!n) return;
+      setBar("busy",
+        "⏳ Saving " + n + " recording" + (n > 1 ? "s" : "") +
+          (retryNote ? " (slow internet, retrying)" : "") + "… keep this page open.",
+        "⏳ " + n + " ریکارڈنگ محفوظ ہو رہی ہے" + (retryNote ? " (سست انٹرنیٹ، دوبارہ کوشش)" : "") +
+          "… صفحہ کھلا رکھیں۔");
+    }
+
+    function enqueueUpload(item) {
+      uploadQueue.push(item);
+      updateBar();
+      pumpQueue();
+    }
+
+    function pumpQueue() {
+      if (inFlight || !uploadQueue.length) return;
+      const wait = lastSendAt + QUEUE_GAP_MS - Date.now();
+      if (wait > 0) { setTimeout(pumpQueue, wait); return; }
+      const item = uploadQueue[0];
+      inFlight = item;
+      item.tries++;
+      lastSendAt = Date.now();
+      const f = $("queueForm");
+      f.contributorId.value = item.contributorId;
+      f.accessKey.value = item.accessKey;
+      f.promptId.value = item.promptId;
+      f.roman.value = item.roman;
+      f.persoArabic.value = item.persoArabic;
+      f.tibetan.value = item.tibetan;
+      f.audio.value = item.audio;
+      f.mimeType.value = item.mime;
+      f.durationSeconds.value = String(item.seconds);
+      f.formElapsedMs.value = String(item.elapsed);
+      f.clientRef.value = item.ref;
+      item.timer = setTimeout(function () { onQueueReply({ clientRef: item.ref, success: false, timedOut: true }); }, QUEUE_TIMEOUT_MS);
+      f.submit();
+      f.audio.value = "";
+    }
+
+    function onQueueReply(reply) {
+      const item = inFlight;
+      if (!item || reply.clientRef !== item.ref) return;
+      clearTimeout(item.timer);
+      inFlight = null;
+      const message = String(reply.message || "");
+      const already = /already recorded/i.test(message);
+      if (reply.success || already) {
+        uploadQueue.shift();
+        retryNote = false;
+        if (!uploadQueue.length) setBar("ok", "✓ All your recordings are saved.", "✓ آپ کی تمام ریکارڈنگز محفوظ ہو گئیں۔");
+        else updateBar();
+      } else if (item.tries < QUEUE_MAX_TRIES && (reply.timedOut || /wait a moment/i.test(message) || !message)) {
+        retryNote = true;               // slow or broken connection: try the same one again
+        updateBar();
+        setTimeout(pumpQueue, 3000 * item.tries);
+        return;
+      } else {
+        uploadQueue.shift();
+        retryNote = false;
+        promptState.done.delete(item.promptId);   // offer the prompt again
+        const msg = message || biText("The internet connection failed.", "انٹرنیٹ کنکشن ناکام ہو گیا۔");
+        const cut = msg.indexOf("\n");
+        setBar("err",
+          "One recording (\"" + item.label + "\") could not be saved: " + (cut > -1 ? msg.slice(0, cut) : msg) + " It will be offered to you again.",
+          "ایک ریکارڈنگ محفوظ نہیں ہو سکی: " + (cut > -1 ? msg.slice(cut + 1) : "") + " یہ آپ کو دوبارہ دکھائی جائے گی۔");
+      }
+      pumpQueue();
+    }
+
+    window.addEventListener("beforeunload", function (e) {
+      if (uploadQueue.length) { e.preventDefault(); e.returnValue = ""; }
+    });
+
     /* ---------- Contribution form (own text or a given prompt) ---------- */
 
     const conForm = $("contributionForm");
@@ -1498,6 +1627,31 @@
       if (!recording) {
         setStatus(conStatus, "bad", "Please record the pronunciation before submitting.",
           "جمع کرنے سے پہلے براہِ کرم تلفظ ریکارڈ کریں۔");
+        return;
+      }
+
+      if (conMode === "prompt" && promptState.current) {
+        // Save in the background and move straight on to the next prompt.
+        const p = promptState.current;
+        let audio;
+        try { audio = await blobToBase64(recording.blob); } catch (e) {
+          setStatus(conStatus, "bad", "The recording could not be prepared. Please record it again.",
+            "ریکارڈنگ تیار نہیں ہو سکی۔ براہِ کرم دوبارہ ریکارڈ کریں۔");
+          return;
+        }
+        enqueueUpload({
+          ref: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          contributorId: contributor.id, accessKey: contributor.key, promptId: p.id, label: p.en,
+          roman: val("roman"), persoArabic: val("persoArabic"), tibetan: val("tibetan"),
+          audio: audio, mime: recording.mime, seconds: recording.seconds,
+          elapsed: Math.max(Date.now() - conOpenedAt, 3000), tries: 0
+        });
+        promptState.done.add(p.id);
+        p.c = (Number(p.c) || 0) + 1;
+        nextPrompt();
+        setStatus($("savedBanner"), "good", "Sent ✓ It is being saved in the background. Here is the next one.",
+          "بھیج دیا گیا ✓ پس منظر میں محفوظ ہو رہا ہے۔ یہ اگلا ہے۔");
+        if (!$("savedBanner").closest(".hidden")) $("savedBanner").scrollIntoView({ block: "start" });
         return;
       }
 

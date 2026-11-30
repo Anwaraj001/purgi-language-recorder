@@ -408,6 +408,7 @@
     <!-- ============ CONTRIBUTION (own text or a given prompt) ============ -->
     <section class="card hidden" id="contributionCard">
       <div class="appbar"></div>
+      <div id="savedBanner" class="status" role="status" aria-live="polite"></div>
       <div class="topnav">
         <button type="button" class="link" id="contributionBackButton"></button>
       </div>
@@ -1441,6 +1442,7 @@
       renderAppBars();
       $("contributionLink").value = personalLink(contributor);
       setStatus(conStatus, "", "");
+      setStatus($("savedBanner"), "", "");
       resetContributionForm();
       show("contributionCard");
     }
@@ -1536,9 +1538,10 @@
           promptState.done.add(promptState.current.id);
           if (result.success) promptState.current.c = (Number(promptState.current.c) || 0) + 1;
           nextPrompt();
-          setStatus(conStatus, "good",
+          setStatus($("savedBanner"), "good",
             already ? "You had already recorded that one. Here is the next." : "Saved ✓ " + (result.contributionId || "") + ". Here is the next one.",
             already ? "وہ آپ پہلے ہی ریکارڈ کر چکے تھے۔ یہ اگلا ہے۔" : "محفوظ ہو گیا ✓ ۔ یہ اگلا ہے۔");
+          if (!$("savedBanner").closest(".hidden")) $("savedBanner").scrollIntoView({ block: "start" });
           return;
         }
         setStatus(conStatus, "bad", result.message ||

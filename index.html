@@ -149,7 +149,13 @@
     .prompt-ur { font-family:var(--nastaliq); direction:rtl; font-size:30px; line-height:2.2; color:var(--ink); }
     .prompt-note { font-size:14px; color:var(--blue); margin-top:6px; }
     .skip-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px dashed #c9d9ea; }
-    .skip-row button { padding:8px 16px; font-size:15px; }
+    .skip-link {
+      background:none; border:0; padding:4px 0; color:var(--muted); font:400 15px Arial,sans-serif;
+      text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:#c3ccd6; text-underline-offset:3px;
+    }
+    .skip-link:hover { background:none; color:var(--navy); }
+    .skip-link .en { text-align:left; }
+    .skip-link .ur { text-align:left; line-height:1.9; font-size:15px; }
     .skip-row .small .ur { line-height:1.9; }
 
     .recorder { border:1px solid var(--line); border-radius:12px; padding:16px; background:#fbfcfe; }
@@ -429,8 +435,7 @@
           <div class="prompt-ur" id="promptUr" lang="ur"></div>
           <div class="prompt-note" id="promptNote"></div>
           <div class="skip-row">
-            <button id="skipButton" type="button" class="secondary"><span class="en">Skip this one →</span><span class="ur" lang="ur">اسے چھوڑیں</span></button>
-            <span class="small"><span class="en">Don't know it? Skip to the next.</span><span class="ur" lang="ur">معلوم نہیں؟ اگلے پر جائیں۔</span></span>
+            <button id="skipButton" type="button" class="skip-link"><span class="en">Don't know it? Skip to the next →</span><span class="ur" lang="ur">معلوم نہیں؟ اگلے پر جائیں</span></button>
           </div>
         </div>
         <p class="intro"><span class="en">Say this in Purgi, the way you would naturally say it (as a man or a woman). Then write it below and record it.</span>

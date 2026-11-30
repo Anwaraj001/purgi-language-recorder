@@ -148,6 +148,9 @@
     .prompt-en { font-size:26px; font-weight:700; color:var(--ink); margin:10px 0 2px; }
     .prompt-ur { font-family:var(--nastaliq); direction:rtl; font-size:30px; line-height:2.2; color:var(--ink); }
     .prompt-note { font-size:14px; color:var(--blue); margin-top:6px; }
+    .skip-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px dashed #c9d9ea; }
+    .skip-row button { padding:8px 16px; font-size:15px; }
+    .skip-row .small .ur { line-height:1.9; }
 
     .recorder { border:1px solid var(--line); border-radius:12px; padding:16px; background:#fbfcfe; }
     .rec-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
@@ -187,17 +190,6 @@
       </div>
       <h1 class="center"><span class="en">Purgi Language Documentation Project</span><span class="ur" lang="ur">پرگی زبان دستاویزی منصوبہ</span></h1>
       <p class="subtitle center"><span class="en">Volunteer registration and language documentation</span><span class="ur" lang="ur">رضاکاروں کی رجسٹریشن اور زبان کی دستاویز بندی</span></p>
-      <details class="about" id="aboutProject">
-        <summary><span class="inline-bi"><span class="en">About this project</span><span class="ur" lang="ur">اس منصوبے کے بارے میں</span></span></summary>
-        <p>
-          <span class="en">The Purgi Language Documentation Project records and preserves the Purgi language (پُرگی / པུར་གི) through words, sentences and audio contributed by native speakers. The project is part of doctoral research by Anwar Hussain, Assistant Professor, under the guidance of Dr. Mehboob Ali, Coordinator, both of the Department of Computer Science &amp; IT, University of Ladakh. Your contributions will be used for language preservation and academic research, including speech technology for Purgi. All recordings are stored securely and used only for these purposes.</span>
-          <span class="ur" lang="ur">پرگی زبان دستاویزی منصوبہ مقامی بولنے والوں کی جانب سے فراہم کردہ الفاظ، جملوں اور آڈیو کے ذریعے پرگی زبان (پُرگی / པུར་གི) کو ریکارڈ اور محفوظ کرتا ہے۔ یہ منصوبہ جامعہ لداخ کے شعبۂ کمپیوٹر سائنس و آئی ٹی کے اسسٹنٹ پروفیسر انور حسین کی ڈاکٹریٹ تحقیق کا حصہ ہے، جو اسی شعبے کے کوآرڈینیٹر ڈاکٹر محبوب علی کی نگرانی میں کی جا رہی ہے۔ آپ کا حصہ زبان کے تحفظ اور علمی تحقیق، بشمول پرگی کے لیے اسپیچ ٹیکنالوجی، میں استعمال ہوگا۔ تمام ریکارڈنگز محفوظ طریقے سے رکھی جاتی ہیں اور صرف انہی مقاصد کے لیے استعمال ہوتی ہیں۔</span>
-        </p>
-        <p>
-          <span class="en">For questions, write to <a href="mailto:anwar001@uol.ac.in" dir="ltr">anwar001@uol.ac.in</a>.</span>
-          <span class="ur" lang="ur">سوالات کے لیے اس پتے پر لکھیں: <a href="mailto:anwar001@uol.ac.in" dir="ltr">anwar001@uol.ac.in</a></span>
-        </p>
-      </details>
     </header>
 
     <!-- ============ WHO IS CONTRIBUTING (shared devices) ============ -->
@@ -269,8 +261,8 @@
       </div>
       <h2><span class="en">Contributor Registration</span><span class="ur" lang="ur">رضاکار رجسٹریشن</span></h2>
       <p class="intro">
-        <span class="en">Register as a volunteer contributor to help document پُرگی / པུར་གི. Registration is open to adults aged 18 and above. You register only once. Please read “About this project” at the top of the page.</span>
-        <span class="ur" lang="ur">پرگی زبان کی دستاویز بندی میں مدد کے لیے بطور رضاکار رجسٹر کریں۔ رجسٹریشن صرف 18 سال اور اس سے زیادہ عمر کے افراد کے لیے ہے۔ رجسٹریشن صرف ایک بار کرنی ہوتی ہے۔ براہِ کرم صفحے کے اوپر ”اس منصوبے کے بارے میں“ پڑھ لیں۔</span>
+        <span class="en">Register as a volunteer contributor to help document پُرگی / པུར་གི. Registration is open to adults aged 18 and above. You register only once. Please read “About this project” at the bottom of the page.</span>
+        <span class="ur" lang="ur">پرگی زبان کی دستاویز بندی میں مدد کے لیے بطور رضاکار رجسٹر کریں۔ رجسٹریشن صرف 18 سال اور اس سے زیادہ عمر کے افراد کے لیے ہے۔ رجسٹریشن صرف ایک بار کرنی ہوتی ہے۔ براہِ کرم صفحے کے نیچے ”اس منصوبے کے بارے میں“ پڑھ لیں۔</span>
       </p>
 
       <form id="registrationForm"
@@ -428,6 +420,10 @@
           <div class="prompt-en" id="promptEn" lang="en"></div>
           <div class="prompt-ur" id="promptUr" lang="ur"></div>
           <div class="prompt-note" id="promptNote"></div>
+          <div class="skip-row">
+            <button id="skipButton" type="button" class="secondary"><span class="en">Skip this one →</span><span class="ur" lang="ur">اسے چھوڑیں</span></button>
+            <span class="small"><span class="en">Don't know it? Skip to the next.</span><span class="ur" lang="ur">معلوم نہیں؟ اگلے پر جائیں۔</span></span>
+          </div>
         </div>
         <p class="intro"><span class="en">Say this in Purgi, the way you would naturally say it (as a man or a woman). Then write it below and record it.</span>
            <span class="ur" lang="ur">اسے پرگی میں اسی طرح کہیے جیسے آپ عام طور پر بولتے ہیں (مرد یا خاتون کے طور پر)۔ پھر نیچے لکھیں اور ریکارڈ کریں۔</span></p>
@@ -498,7 +494,6 @@
 
         <div class="button-row" style="margin-top:22px">
           <button id="contributeButton" type="submit"></button>
-          <button id="skipButton" type="button" class="secondary hidden"><span class="en">Skip</span><span class="ur" lang="ur">چھوڑیں</span></button>
         </div>
         <div id="conStatus" class="status" role="status" aria-live="polite"></div>
       </form>
@@ -646,6 +641,17 @@
       پُرگی | པུར་གི · Purgi Language Documentation Project<br>
       Department of Computer Science &amp; IT, University of Ladakh<br>
       Contact: <a href="mailto:anwar001@uol.ac.in" dir="ltr">anwar001@uol.ac.in</a>
+      <details class="about" id="aboutProject">
+        <summary><span class="inline-bi"><span class="en">About this project</span><span class="ur" lang="ur">اس منصوبے کے بارے میں</span></span></summary>
+        <p>
+          <span class="en">The Purgi Language Documentation Project records and preserves the Purgi language (پُرگی / པུར་གི) through words, sentences and audio contributed by native speakers. The project is part of doctoral research by Anwar Hussain, Assistant Professor, under the guidance of Dr. Mehboob Ali, Coordinator, both of the Department of Computer Science &amp; IT, University of Ladakh. Your contributions will be used for language preservation and academic research, including speech technology for Purgi. All recordings are stored securely and used only for these purposes.</span>
+          <span class="ur" lang="ur">پرگی زبان دستاویزی منصوبہ مقامی بولنے والوں کی جانب سے فراہم کردہ الفاظ، جملوں اور آڈیو کے ذریعے پرگی زبان (پُرگی / པུར་གི) کو ریکارڈ اور محفوظ کرتا ہے۔ یہ منصوبہ جامعہ لداخ کے شعبۂ کمپیوٹر سائنس و آئی ٹی کے اسسٹنٹ پروفیسر انور حسین کی ڈاکٹریٹ تحقیق کا حصہ ہے، جو اسی شعبے کے کوآرڈینیٹر ڈاکٹر محبوب علی کی نگرانی میں کی جا رہی ہے۔ آپ کا حصہ زبان کے تحفظ اور علمی تحقیق، بشمول پرگی کے لیے اسپیچ ٹیکنالوجی، میں استعمال ہوگا۔ تمام ریکارڈنگز محفوظ طریقے سے رکھی جاتی ہیں اور صرف انہی مقاصد کے لیے استعمال ہوتی ہیں۔</span>
+        </p>
+        <p>
+          <span class="en">For questions, write to <a href="mailto:anwar001@uol.ac.in" dir="ltr">anwar001@uol.ac.in</a>.</span>
+          <span class="ur" lang="ur">سوالات کے لیے اس پتے پر لکھیں: <a href="mailto:anwar001@uol.ac.in" dir="ltr">anwar001@uol.ac.in</a></span>
+        </p>
+      </details>
     </footer>
   </main>
 
@@ -1105,6 +1111,7 @@
         return;
       }
       promptState.forId = contributor.id;
+      promptState.loadedAt = Date.now();
       promptState.domains = result.domains || [];
       promptState.byDomain = {};
       (result.prompts || []).forEach(function (p) {
@@ -1430,7 +1437,6 @@
       $("ownIntro").classList.toggle("hidden", isPrompt);
       $("promptIntro").classList.toggle("hidden", !isPrompt);
       $("meaningSection").classList.toggle("hidden", isPrompt);
-      $("skipButton").classList.toggle("hidden", !isPrompt);
       $("contributionBackButton").classList.toggle("hidden", !isPrompt);
       placeRecorder("ownRecorderSlot", 60, 96000);
       const back = $("contributionBackButton");
@@ -1445,6 +1451,8 @@
       setStatus($("savedBanner"), "", "");
       resetContributionForm();
       show("contributionCard");
+      // On phones, skip the page header so the prompt and its Skip button are on screen at once.
+      if (isPrompt) $("contributionCard").scrollIntoView({ block: "start" });
     }
 
     function resetContributionForm() {
@@ -1558,11 +1566,13 @@
       }
     }
 
-    // From the activity screen, always fetch the latest list (newly switched-on topics appear).
+    // Reuse the list for 10 minutes; after that, fetch it again (newly switched-on topics appear).
+    const PROMPTS_FRESH_MS = 10 * 60 * 1000;
     $("modePromptsButton").addEventListener("click", function () {
       if (!contributor || pending) return;
       clearRecording();
-      loadPrompts();
+      if (promptState.forId === contributor.id && promptState.domains.length && Date.now() - promptState.loadedAt < PROMPTS_FRESH_MS) renderDomains();
+      else loadPrompts();
     });
     $("modeOwnButton").addEventListener("click", function () { openContribution("own"); });
     $("modeCreativeButton").addEventListener("click", openCreative);

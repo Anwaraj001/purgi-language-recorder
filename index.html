@@ -162,6 +162,9 @@
     .rec-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
     .rec-btn { background:var(--rec); }
     .rec-btn:hover { background:#a93226; }
+    .mic-help { margin-top:14px; padding:14px; border:1px solid #f0c9a0; border-left:4px solid #e0812f; border-radius:10px; background:#fff7ee; }
+    .mic-help p { margin:0 0 10px; }
+    .mic-help .mic-ok { color:#1e7b4a; font-weight:600; }
     .rec-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--rec); margin-right:6px; animation:blink 1s infinite; }
     @keyframes blink { 50% { opacity:.2; } }
     #recState { flex-basis:100%; }
@@ -500,6 +503,11 @@
             <button type="button" class="hidden" id="stopButton"><span class="en">■ Stop</span><span class="ur" lang="ur">روکیں</span></button>
             <button type="button" class="secondary hidden" id="discardButton"><span class="en">Delete &amp; record again</span><span class="ur" lang="ur">مٹائیں اور دوبارہ ریکارڈ کریں</span></button>
             <span id="recState" class="small" aria-live="polite"></span>
+          </div>
+          <div id="micHelp" class="mic-help hidden" role="alert">
+            <p id="micHelpText" class="small"></p>
+            <p id="micHelpSteps" class="small"></p>
+            <button type="button" class="secondary" id="micRetryButton"><span class="en">🎤 Ask for the microphone again</span><span class="ur" lang="ur">مائیکروفون کی اجازت دوبارہ مانگیں</span></button>
           </div>
           <audio id="playback" controls class="hidden"></audio>
         </div>
@@ -1313,7 +1321,7 @@
     const recState = $("recState");
     const playback = $("playback");
 
-    let maxRecordSeconds = 60, recordBitrate = 96000;
+    let maxRecordSeconds = 60, recordBitrate = 128000;
 
     // One recorder, moved into whichever form is open.
     function placeRecorder(slotId, maxSeconds, bitrate) {
@@ -1347,21 +1355,113 @@
       return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     }
 
+    /* ---------- Microphone permission, with a way to ask again ---------- */
+
+    const micHelp = $("micHelp");
+    const micHelpText = $("micHelpText");
+    const micHelpSteps = $("micHelpSteps");
+    const micRetryButton = $("micRetryButton");
+    const MIC_CONSTRAINTS = {
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, sampleRate: 48000 }
+    };
+
+    function hideMicHelp() { micHelp.classList.add("hidden"); }
+
+    // Apps such as WhatsApp, Facebook and Instagram open links in their own small browser,
+    // which often cannot use the microphone at all.
+    function inAppBrowser() {
+      return /FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|; wv\)/i.test(navigator.userAgent || "");
+    }
+    function platform() {
+      const ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+      if (/Android/i.test(ua)) return "android";
+      return "desktop";
+    }
+    function unblockSteps() {
+      if (inAppBrowser()) {
+        return ["This page is open inside another app (for example WhatsApp), which cannot use the microphone. Tap ⋮ or ⋯ at the top and choose “Open in Chrome” (Android) or “Open in Safari” (iPhone).",
+          "یہ صفحہ کسی دوسری ایپ (مثلاً واٹس ایپ) کے اندر کھلا ہے جو مائیکروفون استعمال نہیں کر سکتی۔ اوپر ⋮ یا ⋯ دبائیں اور ”کروم میں کھولیں“ (اینڈرائیڈ) یا ”سفاری میں کھولیں“ (آئی فون) منتخب کریں۔"];
+      }
+      const p = platform();
+      if (p === "android") {
+        return ["To allow it: tap the icon just left of the web address (🔒 or ⚙) → Permissions → Microphone → Allow. Then tap the button below.",
+          "اجازت دینے کے لیے: ویب ایڈریس کے بائیں طرف والے نشان (🔒 یا ⚙) کو دبائیں ← Permissions ← Microphone ← Allow۔ پھر نیچے والا بٹن دبائیں۔"];
+      }
+      if (p === "ios") {
+        return ["To allow it: tap “aA” in the address bar → Website Settings → Microphone → Allow. (Or open iPhone Settings → Safari → Microphone → Allow.) Then tap the button below.",
+          "اجازت دینے کے لیے: ایڈریس بار میں ”aA“ دبائیں ← Website Settings ← Microphone ← Allow۔ (یا آئی فون کی Settings ← Safari ← Microphone ← Allow۔) پھر نیچے والا بٹن دبائیں۔"];
+      }
+      return ["To allow it: click the icon just left of the web address (🔒) → Microphone → Allow. Then click the button below.",
+        "اجازت دینے کے لیے: ویب ایڈریس کے بائیں طرف والے نشان (🔒) پر کلک کریں ← Microphone ← Allow۔ پھر نیچے والا بٹن دبائیں۔"];
+    }
+
+    function showMicProblem(err) {
+      const name = (err && err.name) || "";
+      recState.textContent = "";
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setBi(micHelpText, "No microphone was found on this device. Connect one (or use a phone) and try again.",
+          "اس آلے پر کوئی مائیکروفون نہیں ملا۔ مائیکروفون لگائیں (یا فون استعمال کریں) اور دوبارہ کوشش کریں۔");
+        micHelpSteps.textContent = "";
+      } else if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
+        setBi(micHelpText, "The microphone is busy. Close any call or other app that is using it, then try again.",
+          "مائیکروفون مصروف ہے۔ کوئی کال یا دوسری ایپ جو اسے استعمال کر رہی ہو بند کریں، پھر دوبارہ کوشش کریں۔");
+        micHelpSteps.textContent = "";
+      } else {
+        setBi(micHelpText, "Microphone access was blocked.", "مائیکروفون کی اجازت نہیں ملی۔");
+        const steps = unblockSteps();
+        setBi(micHelpSteps, steps[0], steps[1]);
+      }
+      micHelp.classList.remove("hidden");
+      micHelp.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    // Returns a microphone stream, or null after showing what went wrong.
+    async function getMicrophone() {
+      try {
+        return await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      } catch (err) {
+        if (err && (err.name === "OverconstrainedError" || err.name === "TypeError")) {
+          try { return await navigator.mediaDevices.getUserMedia({ audio: true }); }
+          catch (err2) { showMicProblem(err2); return null; }
+        }
+        showMicProblem(err);
+        return null;
+      }
+    }
+
+    micRetryButton.addEventListener("click", async function () {
+      micRetryButton.disabled = true;
+      const stream = await getMicrophone();
+      micRetryButton.disabled = false;
+      if (!stream) return;
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      hideMicHelp();
+      recState.innerHTML = "";
+      setBi(recState, "✓ Microphone is ready. Tap Record.", "✓ مائیکروفون تیار ہے۔ ریکارڈ دبائیں۔");
+    });
+
+    // If the person allows the microphone in the browser's settings, clear the warning by itself.
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "microphone" }).then(function (status) {
+        status.onchange = function () {
+          if (status.state === "granted" && !micHelp.classList.contains("hidden")) {
+            hideMicHelp();
+            setBi(recState, "✓ Microphone is ready. Tap Record.", "✓ مائیکروفون تیار ہے۔ ریکارڈ دبائیں۔");
+          }
+        };
+      }).catch(function () {});
+    }
+
     recordButton.addEventListener("click", async function () {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
         setBi(recState, "This browser cannot record audio. Please use Chrome, Firefox, Edge or Safari.",
           "یہ براؤزر آواز ریکارڈ نہیں کر سکتا۔ براہِ کرم کروم، فائر فاکس، ایج یا سفاری استعمال کریں۔");
         return;
       }
-      try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
-        });
-      } catch (err) {
-        setBi(recState, "Microphone access was blocked. Please allow the microphone for this site and try again.",
-          "مائیکروفون کی اجازت نہیں ملی۔ اس ویب سائٹ کے لیے مائیکروفون کی اجازت دیں اور دوبارہ کوشش کریں۔");
-        return;
-      }
+      mediaStream = await getMicrophone();
+      if (!mediaStream) return;
+      hideMicHelp();
       const mime = pickMimeType();
       const options = { audioBitsPerSecond: recordBitrate };
       if (mime) options.mimeType = mime;
@@ -1439,6 +1539,7 @@
       discardButton.classList.add("hidden");
       recordButton.classList.remove("hidden");
       recState.textContent = "";
+      hideMicHelp();
     }
     discardButton.addEventListener("click", clearRecording);
 
@@ -1572,7 +1673,7 @@
       $("promptIntro").classList.toggle("hidden", !isPrompt);
       $("meaningSection").classList.toggle("hidden", isPrompt);
       $("contributionBackButton").classList.toggle("hidden", !isPrompt);
-      placeRecorder("ownRecorderSlot", 60, 96000);
+      placeRecorder("ownRecorderSlot", 60, 128000);   // words & sentences: Opus 128 kbps
       const back = $("contributionBackButton");
       back.textContent = "";
       const inner = document.createElement("span");
@@ -1773,7 +1874,7 @@
       renderAppBars();
       crForm.reset();
       $("crAudioData").value = ""; $("crAudioData").disabled = true; $("crHasAudio").value = "no";
-      placeRecorder("creativeRecorderSlot", 600, 64000);
+      placeRecorder("creativeRecorderSlot", 600, 96000);   // recitations up to 10 min: Opus 96 kbps (~7 MB)
       updateCreativeChoices();
       setStatus(crStatus, "", "");
       resetCreativeButton();

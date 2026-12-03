@@ -11,9 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy:#17365d; --blue:#245b91; --ink:#182536; --muted:#617184;
-      --line:#d9e1ea; --paper:#ffffff; --bg:#f3f6fa; --good:#176b43;
-      --bad:#a12a2a; --soft:#eaf1f8; --rec:#c0392b;
+      --navy:#17365d; --blue:#245b91; --ink:#182536; --muted:#4a5a6c;
+      --line:#e6dccb; --paper:#fffaf2; --bg:#f4ede1; --good:#1e7b4a;
+      --bad:#a12a2a; --soft:#eef3f8; --rec:#c0392b;
+      /* One warm colour means "do this now"; green means "done". */
+      --cue:#e8914a; --cue-deep:#b9581a; --cue-fill:#fff1e2; --cue-glow:rgba(232,145,74,.22);
       --nastaliq:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;
     }
     * { box-sizing:border-box; }
@@ -46,6 +48,11 @@
     .inline-bi .en, .inline-bi .ur { display:inline; }
     .inline-bi .ur { unicode-bidi:isolate; }
     .inline-bi .en::after { content:" · "; }
+    /* Short headings and labels: English on the left, Urdu on the right, on one line.
+       On a narrow screen the Urdu simply drops to the next line, still on the right. */
+    .bi-row, .hint.bi-row, summary.bi-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; column-gap:14px; }
+    .bi-row > .ur { margin-left:auto; text-align:right; }
+    .bi-row > .en { text-align:left; }
 
     h1 { font-size:21px; margin:10px 0 3px; color:var(--navy); }
     .subtitle { margin:0; color:var(--muted); }
@@ -62,13 +69,14 @@
     .hint { display:block; font-size:14px; color:var(--muted); margin:-4px 0 8px; font-weight:400; }
     .required { color:#a12a2a; }
     input, select, textarea {
-      width:100%; border:1px solid #bdc9d6; border-radius:9px;
-      padding:12px 13px; background:white; color:var(--ink); font:inherit;
+      width:100%; border:2px solid #c3ccd6; border-radius:10px;
+      padding:12px 13px; background:#ffffff; color:var(--ink); font:inherit;
     }
     textarea { min-height:62px; resize:vertical; }
     textarea.urdu-input { font-family:var(--nastaliq); font-size:20px; line-height:2.1; }
     textarea.tibetan { font-size:20px; line-height:1.9; }
-    input:focus, select:focus, textarea:focus { outline:3px solid #d9e8f8; border-color:var(--blue); }
+    input:focus, select:focus, textarea:focus { outline:3px solid var(--cue-glow); border-color:var(--cue); }
+    input::placeholder, textarea::placeholder { color:#8a96a3; }
     fieldset { border:0; padding:0; margin:0 0 16px; }
     .radio-row { display:flex; gap:26px; align-items:center; flex-wrap:wrap; }
     .radio-row label, .checkline { display:flex; align-items:flex-start; gap:10px; font-weight:400; }
@@ -142,7 +150,7 @@
     /* Prompt being translated */
     .prompt-box {
       border:2px solid var(--blue); border-radius:14px; padding:18px 20px; margin:6px 0 20px;
-      background:#f7fbff;
+      background:#ffffff;
     }
     .prompt-meta { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
     .prompt-en { font-size:26px; font-weight:700; color:var(--ink); margin:10px 0 2px; }
@@ -158,10 +166,53 @@
     .skip-link .ur { text-align:left; line-height:1.9; font-size:15px; }
     .skip-row .small .ur { line-height:1.9; }
 
-    .recorder { border:1px solid var(--line); border-radius:12px; padding:16px; background:#fbfcfe; }
+    /* ---------- Guided steps: the eye follows the apricot ---------- */
+    .step {
+      position:relative; padding:14px 16px 6px 60px; margin:0 0 14px;
+      border:2px solid transparent; border-radius:14px;
+      transition:background .3s, border-color .3s, box-shadow .3s, opacity .3s;
+    }
+    .step::before {        /* the line joining the numbers */
+      content:""; position:absolute; left:29px; top:52px; bottom:-16px; width:2px; background:#ddd3c2;
+    }
+    .step.last::before { display:none; }
+    .step-num {
+      position:absolute; left:12px; top:13px; width:36px; height:36px; border-radius:50%;
+      background:#b9c2cc; color:#fff; font:700 18px/36px Arial,sans-serif; text-align:center;
+      transition:background .3s;
+    }
+    .step h3 { margin:4px 0 12px; }
+    .step.todo { opacity:.6; }
+    .step.todo:focus-within, .step.todo:hover { opacity:1; }
+    .step.done .step-num { background:var(--good); }
+    .step.active { background:var(--cue-fill); border-color:var(--cue); box-shadow:0 0 0 5px var(--cue-glow); }
+    .step.active .step-num { background:var(--cue-deep); animation:cuePulse 1.8s ease-in-out infinite; }
+    .step.active h3 { color:var(--cue-deep); }
+    @keyframes cuePulse { 0%,100% { box-shadow:0 0 0 0 rgba(232,145,74,.55); } 50% { box-shadow:0 0 0 9px rgba(232,145,74,0); } }
+    @media (prefers-reduced-motion: reduce) { .step.active .step-num { animation:none; } .step { transition:none; } }
+    .submit-step .button-row { margin-top:4px; align-items:center; }
+    .submit-step button[type=submit] { font-size:18px; padding:14px 30px; }
+    .submit-step:not(.active) button[type=submit] { background:#9aa6b2; }
+    .submit-step.active button[type=submit] { background:var(--cue-deep); box-shadow:0 4px 14px rgba(185,88,26,.35); }
+    .submit-step.active button[type=submit]:hover { background:#9c4812; }
+    .submit-hint { font-size:15px; color:var(--cue-deep); font-weight:600; }
+    .submit-hint .ur { line-height:1.9; }
+    details.more-scripts { margin:-4px 0 14px; }
+    details.more-scripts summary { cursor:pointer; color:var(--blue); font-size:15px; list-style:none; }
+    details.more-scripts summary::-webkit-details-marker { display:none; }
+    details.more-scripts summary .ur { line-height:1.9; }
+    details.more-scripts[open] summary { margin-bottom:10px; }
+    .prompt-cue { margin-top:12px; font-weight:700; color:var(--cue-deep); font-size:16px; }
+    .prompt-cue .ur { line-height:2; }
+    .prompt-cue small { display:block; font-weight:400; color:var(--muted); font-size:14px; }
+    .rec-btn { font-size:18px; padding:14px 28px; border-radius:40px; }
+
+    .recorder { border:1px solid var(--line); border-radius:12px; padding:16px; background:#ffffff; }
     .rec-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-    .rec-btn { background:var(--rec); }
-    .rec-btn:hover { background:#a93226; }
+    .rec-btn { background:var(--navy); }
+    .step.active .rec-btn { background:var(--cue-deep); box-shadow:0 4px 14px rgba(185,88,26,.35); }
+    .step.active .rec-btn:hover { background:#9c4812; }
+    #stopButton { background:var(--rec); font-size:18px; padding:14px 28px; border-radius:40px; }
     .mic-help { margin-top:14px; padding:14px; border:1px solid #f0c9a0; border-left:4px solid #e0812f; border-radius:10px; background:#fff7ee; }
     .mic-help p { margin:0 0 10px; }
     .mic-help .mic-ok { color:#1e7b4a; font-weight:600; }
@@ -194,6 +245,9 @@
       .card { padding:20px 16px; }
       .prompt-en { font-size:22px; }
       .prompt-ur { font-size:26px; }
+      .step { padding:12px 10px 4px 48px; }
+      .step-num { left:8px; width:32px; height:32px; line-height:32px; font-size:16px; }
+      .step::before { left:23px; top:48px; }
     }
   </style>
 </head>
@@ -437,12 +491,12 @@
           <div class="prompt-en" id="promptEn" lang="en"></div>
           <div class="prompt-ur" id="promptUr" lang="ur"></div>
           <div class="prompt-note" id="promptNote"></div>
+          <div class="prompt-cue"><span class="en">↓ Say this in Purgi, then type it and record it below.</span><span class="ur" lang="ur">↓ اسے پرگی میں کہیے، پھر نیچے لکھیں اور ریکارڈ کریں۔</span>
+            <small><span class="en">Say it the way you naturally would, as a man or a woman.</span><span class="ur" lang="ur">جیسے آپ عام طور پر بولتے ہیں، مرد یا خاتون کے طور پر۔</span></small></div>
           <div class="skip-row">
             <button id="skipButton" type="button" class="skip-link"><span class="en">Don't know it? Skip to the next →</span><span class="ur" lang="ur">معلوم نہیں؟ اگلے پر جائیں</span></button>
           </div>
         </div>
-        <p class="intro"><span class="en">Say this in Purgi, the way you would naturally say it (as a man or a woman). Then write it below and record it.</span>
-           <span class="ur" lang="ur">اسے پرگی میں اسی طرح کہیے جیسے آپ عام طور پر بولتے ہیں (مرد یا خاتون کے طور پر)۔ پھر نیچے لکھیں اور ریکارڈ کریں۔</span></p>
       </div>
 
       <form id="contributionForm"
@@ -461,24 +515,29 @@
           <label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label>
         </div>
 
-        <h3><span class="en">The Purgi word or sentence</span><span class="ur" lang="ur">پرگی لفظ یا جملہ</span></h3>
+        <div class="step" data-step="conWrite">
+        <span class="step-num" aria-hidden="true"></span>
+        <h3><span class="en">Type it in Purgi</span><span class="ur" lang="ur">پرگی میں لکھیں</span></h3>
         <div class="field">
-          <label for="roman"><span class="en">Roman script <span class="required">*</span></span><span class="ur" lang="ur">رومن رسم الخط <span class="required">*</span></span></label>
-          <span class="hint"><span class="en">How it sounds, written in English letters</span><span class="ur" lang="ur">جیسے بولا جاتا ہے، انگریزی حروف میں لکھیں</span></span>
-          <input id="roman" name="roman" maxlength="500" autocomplete="off">
+          <label for="roman"><span class="en">In English letters <span class="required">*</span></span><span class="ur" lang="ur">انگریزی حروف میں (رومن) <span class="required">*</span></span></label>
+          <span class="hint"><span class="en">Write it the way it sounds</span><span class="ur" lang="ur">جیسے بولا جاتا ہے ویسے لکھیں</span></span>
+          <input id="roman" name="roman" maxlength="500" autocomplete="off" placeholder="✏️ Type here · یہاں لکھیں">
         </div>
-        <div class="grid">
-          <div class="field">
-            <label for="persoArabic"><span class="en">Perso-Arabic (Urdu) script</span><span class="ur" lang="ur">اردو (فارسی عربی) رسم الخط</span></label>
-            <textarea id="persoArabic" name="persoArabic" class="urdu-input" lang="ur" dir="rtl" maxlength="500"></textarea>
-          </div>
+        <div class="field">
+          <label for="persoArabic"><span class="en">In Urdu script (optional)</span><span class="ur" lang="ur">اردو رسم الخط میں (اختیاری)</span></label>
+          <textarea id="persoArabic" name="persoArabic" class="urdu-input" lang="ur" dir="rtl" maxlength="500" placeholder="یہاں لکھیں ✏️"></textarea>
+        </div>
+        <details class="more-scripts">
+          <summary><span class="en">+ Click here to also write it in Tibetan script (optional)</span><span class="ur" lang="ur">تبتی رسم الخط میں بھی لکھنے کے لیے یہاں کلک کریں (اختیاری)</span></summary>
           <div class="field">
             <label for="tibetan"><span class="en">Tibetan script (<span class="tibetan" lang="bo">བོད་ཡིག</span>)</span><span class="ur" lang="ur">تبتی رسم الخط</span></label>
             <textarea id="tibetan" name="tibetan" class="tibetan" lang="bo" maxlength="500"></textarea>
           </div>
+        </details>
         </div>
 
-        <div id="meaningSection">
+        <div id="meaningSection" class="step" data-step="conMeaning">
+          <span class="step-num" aria-hidden="true"></span>
           <h3><span class="en">Meaning</span><span class="ur" lang="ur">مطلب</span></h3>
           <p class="small" style="margin-top:-6px"><span class="en">Give at least one: a meaning, or the Purgi entry in Urdu or Tibetan script.</span>
              <span class="ur" lang="ur">کم از کم ایک ضرور دیں: مطلب، یا پرگی اندراج اردو یا تبتی رسم الخط میں۔</span></p>
@@ -494,12 +553,14 @@
           </div>
         </div>
 
-        <h3><span class="en">Pronunciation <span class="required">*</span></span><span class="ur" lang="ur">تلفظ <span class="required">*</span></span></h3>
+        <div class="step" data-step="record">
+        <span class="step-num" aria-hidden="true"></span>
+        <h3><span class="en">Record it <span class="required">*</span></span><span class="ur" lang="ur">ریکارڈ کریں <span class="required">*</span></span></h3>
         <div id="ownRecorderSlot">
         <div class="recorder" id="recorderBox">
           <p class="small" style="margin-top:0" id="recorderHint"></p>
           <div class="rec-row">
-            <button type="button" class="rec-btn" id="recordButton"><span class="en">● Record</span><span class="ur" lang="ur">ریکارڈ کریں</span></button>
+            <button type="button" class="rec-btn" id="recordButton"><span class="en">🎤 Tap to record</span><span class="ur" lang="ur">ریکارڈ کرنے کے لیے دبائیں</span></button>
             <button type="button" class="hidden" id="stopButton"><span class="en">■ Stop</span><span class="ur" lang="ur">روکیں</span></button>
             <button type="button" class="secondary hidden" id="discardButton"><span class="en">Delete &amp; record again</span><span class="ur" lang="ur">مٹائیں اور دوبارہ ریکارڈ کریں</span></button>
             <span id="recState" class="small" aria-live="polite"></span>
@@ -512,9 +573,14 @@
           <audio id="playback" controls class="hidden"></audio>
         </div>
         </div>
+        </div>
 
-        <div class="button-row" style="margin-top:22px">
-          <button id="contributeButton" type="submit"></button>
+        <div class="step submit-step last" data-step="submit">
+          <span class="step-num" aria-hidden="true"></span>
+          <div class="button-row">
+            <button id="contributeButton" type="submit"></button>
+            <span class="submit-hint" aria-live="polite"></span>
+          </div>
         </div>
         <div id="conStatus" class="status" role="status" aria-live="polite"></div>
       </form>
@@ -573,7 +639,9 @@
           <label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label>
         </div>
 
-        <h3 style="margin-top:4px"><span class="en">Before you start</span><span class="ur" lang="ur">شروع کرنے سے پہلے</span></h3>
+        <div class="step" data-step="crBefore">
+        <span class="step-num" aria-hidden="true"></span>
+        <h3><span class="en">Before you start</span><span class="ur" lang="ur">شروع کرنے سے پہلے</span></h3>
         <fieldset class="consent-choice">
           <legend><span class="en">Whose work is this? <span class="required">*</span></span><span class="ur" lang="ur">یہ کس کی تخلیق ہے؟ <span class="required">*</span></span></legend>
           <label><input type="radio" name="authorship" value="OWN_WORK">
@@ -594,6 +662,10 @@
             <span id="publishLabel"></span></label>
         </fieldset>
 
+        </div>
+
+        <div class="step" data-step="crPiece">
+        <span class="step-num" aria-hidden="true"></span>
         <h3><span class="en">Your piece</span><span class="ur" lang="ur">آپ کی تحریر</span></h3>
         <div class="grid">
           <div class="field">
@@ -620,29 +692,39 @@
         <div class="field">
           <label for="crTextUrdu"><span class="en">Text in Urdu (Perso-Arabic) script</span><span class="ur" lang="ur">متن، اردو (فارسی عربی) رسم الخط میں</span></label>
           <span class="hint"><span class="en">Write it in at least one script: Urdu, Roman or Tibetan.</span><span class="ur" lang="ur">کم از کم ایک رسم الخط میں لکھیں: اردو، رومن یا تبتی۔</span></span>
-          <textarea id="crTextUrdu" name="textPersoArabic" class="urdu-input long" lang="ur" dir="rtl" maxlength="45000"></textarea>
+          <textarea id="crTextUrdu" name="textPersoArabic" class="urdu-input long" lang="ur" dir="rtl" maxlength="45000" placeholder="یہاں لکھیں ✏️"></textarea>
         </div>
-        <div class="grid">
+        <div class="field">
+          <label for="crTextRoman"><span class="en">Text in Roman script (optional)</span><span class="ur" lang="ur">متن، رومن رسم الخط میں (اختیاری)</span></label>
+          <textarea id="crTextRoman" name="textRoman" maxlength="45000"></textarea>
+        </div>
+        <details class="more-scripts">
+          <summary><span class="en">+ Click here to also write it in Tibetan script (optional)</span><span class="ur" lang="ur">تبتی رسم الخط میں بھی لکھنے کے لیے یہاں کلک کریں (اختیاری)</span></summary>
           <div class="field">
-            <label for="crTextRoman"><span class="en">Text in Roman script (optional)</span><span class="ur" lang="ur">متن، رومن رسم الخط میں (اختیاری)</span></label>
-            <textarea id="crTextRoman" name="textRoman" maxlength="45000"></textarea>
-          </div>
-          <div class="field">
-            <label for="crTextTibetan"><span class="en">Text in Tibetan script (optional)</span><span class="ur" lang="ur">متن، تبتی رسم الخط میں (اختیاری)</span></label>
+            <label for="crTextTibetan"><span class="en">Text in Tibetan script</span><span class="ur" lang="ur">متن، تبتی رسم الخط میں</span></label>
             <textarea id="crTextTibetan" name="textTibetan" class="tibetan" lang="bo" maxlength="45000"></textarea>
           </div>
-        </div>
+        </details>
         <div class="field">
           <label for="crSummary"><span class="en">Short summary or translation in English or Urdu (optional)</span><span class="ur" lang="ur">انگریزی یا اردو میں مختصر خلاصہ یا ترجمہ (اختیاری)</span></label>
           <textarea id="crSummary" name="summary" dir="auto" maxlength="45000"></textarea>
         </div>
 
 
-        <h3><span class="en">Recitation <span class="required">*</span></span><span class="ur" lang="ur">پڑھ کر سنائیں <span class="required">*</span></span></h3>
-        <div id="creativeRecorderSlot"></div>
+        </div>
 
-        <div class="button-row" style="margin-top:22px">
-          <button id="creativeButton" type="submit"></button>
+        <div class="step" data-step="record">
+        <span class="step-num" aria-hidden="true"></span>
+        <h3><span class="en">Recite it <span class="required">*</span></span><span class="ur" lang="ur">پڑھ کر سنائیں <span class="required">*</span></span></h3>
+        <div id="creativeRecorderSlot"></div>
+        </div>
+
+        <div class="step submit-step last" data-step="submit">
+          <span class="step-num" aria-hidden="true"></span>
+          <div class="button-row">
+            <button id="creativeButton" type="submit"></button>
+            <span class="submit-hint" aria-live="polite"></span>
+          </div>
         </div>
         <div id="creativeStatus" class="status" role="status" aria-live="polite"></div>
       </form>
@@ -720,6 +802,15 @@
     /* ---------- English + Urdu helpers ---------- */
 
     // Puts English, then Urdu, into an element.
+    // Put the English and Urdu of short headings and labels side by side.
+    function pairShortLabels() {
+      document.querySelectorAll("h2, h3, label, legend, .hint, details.more-scripts > summary").forEach(function (el) {
+        const kids = el.children;
+        if (kids.length === 2 && kids[0].classList.contains("en") && kids[1].classList.contains("ur")) el.classList.add("bi-row");
+      });
+    }
+    pairShortLabels();
+
     function setBi(el, en, ur) {
       el.textContent = "";
       const e = document.createElement("span");
@@ -1523,6 +1614,10 @@
       discardButton.classList.remove("hidden");
       setBi(recState, "Recorded " + formatSeconds(seconds) + ". Listen to check it, then submit.",
         "ریکارڈنگ مکمل (" + formatSeconds(seconds) + ")۔ سن کر جانچ لیں، پھر جمع کریں۔");
+      refreshSteps();
+      // The glow has moved to Submit: bring it on screen.
+      const box = $("recorderBox").closest("form");
+      if (box) { const sb = box.querySelector(".submit-step"); if (sb) sb.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
     }
 
     function clearRecording() {
@@ -1540,6 +1635,7 @@
       recordButton.classList.remove("hidden");
       recState.textContent = "";
       hideMicHelp();
+      refreshSteps();
     }
     discardButton.addEventListener("click", clearRecording);
 
@@ -1657,6 +1753,53 @@
       if (uploadQueue.length) { e.preventDefault(); e.returnValue = ""; }
     });
 
+    /* ---------- Guided steps: one apricot "do this now", green ✓ when done ---------- */
+
+    function hasText(id) { return !!$(id).value.trim(); }
+    const STEP_RULES = {
+      conWrite:   { done: function () { return hasText("roman"); },
+                    hint: ["Type the Purgi first ↑", "پہلے پرگی لکھیں"] },
+      conMeaning: { done: function () { return hasText("english") || hasText("urduHindi") || hasText("persoArabic") || hasText("tibetan"); },
+                    hint: ["Give the meaning first ↑", "پہلے مطلب لکھیں"] },
+      crBefore:   { done: function () { const f = $("creativeForm"); return !!(f.querySelector("input[name=authorship]:checked") && f.querySelector("input[name=publication]:checked")); },
+                    hint: ["Answer the two questions first ↑", "پہلے دونوں سوالوں کا جواب دیں"] },
+      crPiece:    { done: function () { return hasText("genre") && hasText("crTitle") && (hasText("crTextUrdu") || hasText("crTextRoman") || hasText("crTextTibetan")); },
+                    hint: ["Fill in your piece first ↑", "پہلے اپنی تحریر لکھیں"] },
+      record:     { done: function () { return !!recording; },
+                    hint: ["Record it first ↑", "پہلے ریکارڈ کریں"] }
+    };
+
+    function refreshSteps(form) {
+      if (!form) { refreshSteps($("contributionForm")); refreshSteps($("creativeForm")); return; }
+      const steps = Array.prototype.filter.call(form.querySelectorAll(".step"), function (el) {
+        return !el.classList.contains("hidden");
+      });
+      let firstOpen = null;
+      steps.forEach(function (el, i) {
+        const key = el.dataset.step;
+        const num = el.querySelector(".step-num");
+        el.classList.remove("active", "done", "todo");
+        if (key === "submit") {
+          num.textContent = String(i + 1);
+          const hint = el.querySelector(".submit-hint");
+          if (firstOpen) {
+            el.classList.add("todo");
+            const h = STEP_RULES[firstOpen.dataset.step].hint;
+            setBi(hint, h[0], h[1]);
+          } else {
+            el.classList.add("active");
+            hint.textContent = "";
+          }
+          return;
+        }
+        const done = STEP_RULES[key].done();
+        if (done) { el.classList.add("done"); num.textContent = "✓"; return; }
+        num.textContent = String(i + 1);
+        if (!firstOpen) { firstOpen = el; el.classList.add("active"); }
+        else el.classList.add("todo");
+      });
+    }
+
     /* ---------- Contribution form (own text or a given prompt) ---------- */
 
     const conForm = $("contributionForm");
@@ -1664,6 +1807,10 @@
     const conStatus = $("conStatus");
     let conOpenedAt = Date.now();
     let conMode = "own";   // "own" | "prompt"
+    ["input", "change"].forEach(function (ev) {
+      conForm.addEventListener(ev, function () { refreshSteps(conForm); });
+      $("creativeForm").addEventListener(ev, function () { refreshSteps($("creativeForm")); });
+    });
 
     function openContribution(mode) {
       if (!contributor) { showStart(); return; }
@@ -1697,8 +1844,14 @@
       $("audioData").disabled = true;
       $("hasAudio").value = "no";
       $("conPromptId").value = conMode === "prompt" && promptState.current ? promptState.current.id : "";
+      conForm.querySelectorAll("details.more-scripts").forEach(function (d) { d.open = false; });
       resetContributeButton();
       conOpenedAt = Date.now();
+      refreshSteps(conForm);
+      // On computers, put the cursor straight into the box. (Not on phones: it would pop the keyboard up over the question.)
+      if (conMode === "prompt" && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        setTimeout(function () { $("roman").focus({ preventScroll: true }); }, 50);
+      }
     }
 
     function resetContributeButton() {
@@ -1876,10 +2029,12 @@
       $("crAudioData").value = ""; $("crAudioData").disabled = true; $("crHasAudio").value = "no";
       placeRecorder("creativeRecorderSlot", 600, 96000);   // recitations up to 10 min: Opus 96 kbps (~7 MB)
       updateCreativeChoices();
+      crForm.querySelectorAll("details.more-scripts").forEach(function (d) { d.open = false; });
       setStatus(crStatus, "", "");
       resetCreativeButton();
       crOpenedAt = Date.now();
       show("creativeCard");
+      refreshSteps(crForm);
     }
 
     crForm.addEventListener("submit", async function (event) {

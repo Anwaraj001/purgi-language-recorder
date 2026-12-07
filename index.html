@@ -218,8 +218,9 @@
     .mic-help .mic-ok { color:#1e7b4a; font-weight:600; }
     .rec-dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--rec); margin-right:6px; animation:blink 1s infinite; }
     @keyframes blink { 50% { opacity:.2; } }
-    #recState { flex-basis:100%; }
-    audio { width:100%; margin-top:12px; }
+    #recState { display:block; margin-bottom:10px; }
+    #recState:empty { display:none; }
+    audio { width:100%; margin:0 0 12px; }
     .choice .icon { font-size:22px; margin-right:6px; }
     .consent-choice label { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin-bottom:10px; }
     .consent-choice input { width:auto; margin-top:7px; transform:scale(1.2); }
@@ -492,7 +493,7 @@
           <div class="prompt-ur" id="promptUr" lang="ur"></div>
           <div class="prompt-note" id="promptNote"></div>
           <div class="prompt-cue"><span class="en">↓ Say this in Purgi, then type it and record it below.</span><span class="ur" lang="ur">↓ اسے پرگی میں کہیے، پھر نیچے لکھیں اور ریکارڈ کریں۔</span>
-            <small><span class="en">Say it the way you naturally would, as a man or a woman.</span><span class="ur" lang="ur">جیسے آپ عام طور پر بولتے ہیں، مرد یا خاتون کے طور پر۔</span></small></div>
+            <small><span class="en">Say it the way you naturally would.</span><span class="ur" lang="ur">جیسے آپ عام طور پر بولتے ہیں۔</span></small></div>
           <div class="skip-row">
             <button id="skipButton" type="button" class="skip-link"><span class="en">Don't know it? Skip to the next →</span><span class="ur" lang="ur">معلوم نہیں؟ اگلے پر جائیں</span></button>
           </div>
@@ -517,11 +518,10 @@
 
         <div class="step" data-step="conWrite">
         <span class="step-num" aria-hidden="true"></span>
-        <h3><span class="en">Type it in Purgi</span><span class="ur" lang="ur">پرگی میں لکھیں</span></h3>
+        <h3 id="romanHeading"><span class="en">Type it in Purgi (in English letters) <span class="required">*</span></span><span class="ur" lang="ur">پرگی میں لکھیں (انگریزی حروف میں) <span class="required">*</span></span></h3>
         <div class="field">
-          <label for="roman"><span class="en">In English letters <span class="required">*</span></span><span class="ur" lang="ur">انگریزی حروف میں (رومن) <span class="required">*</span></span></label>
           <span class="hint"><span class="en">Write it the way it sounds</span><span class="ur" lang="ur">جیسے بولا جاتا ہے ویسے لکھیں</span></span>
-          <input id="roman" name="roman" maxlength="500" autocomplete="off" placeholder="✏️ Type here · یہاں لکھیں">
+          <input id="roman" name="roman" maxlength="500" autocomplete="off" aria-labelledby="romanHeading" placeholder="✏️ Type here · یہاں لکھیں">
         </div>
         <div class="field">
           <label for="persoArabic"><span class="en">In Urdu script (optional)</span><span class="ur" lang="ur">اردو رسم الخط میں (اختیاری)</span></label>
@@ -559,18 +559,18 @@
         <div id="ownRecorderSlot">
         <div class="recorder" id="recorderBox">
           <p class="small" style="margin-top:0" id="recorderHint"></p>
+          <span id="recState" class="small" aria-live="polite"></span>
+          <audio id="playback" controls class="hidden"></audio>
           <div class="rec-row">
             <button type="button" class="rec-btn" id="recordButton"><span class="en">🎤 Tap to record</span><span class="ur" lang="ur">ریکارڈ کرنے کے لیے دبائیں</span></button>
             <button type="button" class="hidden" id="stopButton"><span class="en">■ Stop</span><span class="ur" lang="ur">روکیں</span></button>
             <button type="button" class="secondary hidden" id="discardButton"><span class="en">Delete &amp; record again</span><span class="ur" lang="ur">مٹائیں اور دوبارہ ریکارڈ کریں</span></button>
-            <span id="recState" class="small" aria-live="polite"></span>
           </div>
           <div id="micHelp" class="mic-help hidden" role="alert">
             <p id="micHelpText" class="small"></p>
             <p id="micHelpSteps" class="small"></p>
             <button type="button" class="secondary" id="micRetryButton"><span class="en">🎤 Ask for the microphone again</span><span class="ur" lang="ur">مائیکروفون کی اجازت دوبارہ مانگیں</span></button>
           </div>
-          <audio id="playback" controls class="hidden"></audio>
         </div>
         </div>
         </div>

@@ -111,6 +111,7 @@
       display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px;
       background:var(--soft); border-radius:10px; padding:8px 10px; margin-bottom:18px; font-size:15px;
     }
+    .appbar:empty { display:none; }
     .appbar .menu-btn { padding:7px 14px; font-size:15px; }
     .appbar .menu-btn .ur { font-size:15px; line-height:1.8; }
     .appbar .who-text { flex:1; min-width:180px; }
@@ -165,6 +166,65 @@
     .skip-link .en { text-align:left; }
     .skip-link .ur { text-align:left; line-height:1.9; font-size:15px; }
     .skip-row .small .ur { line-height:1.9; }
+
+    /* ---------- Leaderboard, streaks, badges ---------- */
+    .stats-strip {
+      display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; width:100%; text-align:left;
+      background:var(--cue-fill); color:var(--ink); border:2px solid var(--cue); border-radius:12px;
+      padding:10px 14px; margin:0 0 16px; font:600 16px Arial,sans-serif;
+    }
+    .stats-strip:hover { background:#ffe7cf; }
+    .stats-strip .inline-bi .en, .stats-strip .inline-bi .ur { display:inline; text-align:left; }
+    .stats-strip .ur { line-height:1.9; }
+    .stats-strip .go { margin-left:auto; color:var(--cue-deep); }
+    .stats-strip .line { flex-basis:100%; }
+    .stats-strip .line .ur { text-align:right; font-size:16px; }
+    .my-stats { background:#fff; border:2px solid var(--cue); border-radius:14px; padding:16px; margin:0 0 16px; }
+    .my-stats .row { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; }
+    .big-num { font:700 30px Arial,sans-serif; color:var(--cue-deep); line-height:1.1; }
+    .big-label { font-size:13px; color:var(--muted); }
+    .big-label .ur { line-height:1.8; }
+    .streak-msg { margin:12px 0 6px; font-weight:600; }
+    .streak-msg .ur { line-height:2; }
+    .progress { height:12px; background:#eee3d3; border-radius:8px; overflow:hidden; }
+    .progress > span { display:block; height:100%; background:var(--cue); border-radius:8px; transition:width .4s; }
+    .progress.full > span { background:var(--good); }
+    .champs { list-style:none; padding:0; margin:0 0 16px; }
+    .champs li { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-bottom:8px; }
+    .champs .ur { line-height:1.9; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+    .tabs button { background:#fff; color:var(--navy); border:2px solid #c9d3de; padding:8px 12px; font-size:14px; }
+    .tabs button .ur { font-size:14px; line-height:1.7; }
+    .tabs button[aria-selected="true"] { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .board-list { list-style:none; padding:0; margin:0 0 16px; }
+    .board-row {
+      display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line);
+      border-radius:10px; padding:9px 12px; margin-bottom:6px;
+    }
+    .board-row.me { border:2px solid var(--cue); background:var(--cue-fill); }
+    .board-row .rank { width:34px; font:700 18px Arial,sans-serif; color:var(--navy); text-align:center; flex:none; }
+    .board-row .who { flex:1; min-width:0; }
+    .board-row .who b { font-size:16px; }
+    .board-row .tags { display:block; font-size:13px; color:var(--muted); }
+    .board-row .pts { font:700 17px Arial,sans-serif; color:var(--cue-deep); white-space:nowrap; }
+    .nick-box { background:#fff; border:2px dashed var(--cue); border-radius:12px; padding:14px; margin:0 0 16px; }
+    .nick-box #nickText .ur { line-height:2; }
+    .nick-box .linkbox input { font-size:16px; }
+    .nick-box .linkbox button { font-size:15px; }
+    .header-board { display:block; margin:4px auto 6px; font-size:15px; text-align:center; }
+    .header-board .inline-bi .en, .header-board .inline-bi .ur { text-align:center; }
+    details.rules { margin:-4px 0 14px; font-size:14px; color:var(--muted); }
+    details.rules summary { cursor:pointer; color:var(--blue); font-size:14px; display:inline-block; }
+    details.rules ul { margin:8px 0 0; padding-left:18px; }
+    details.rules li { margin-bottom:6px; }
+    details.rules .ur { line-height:2; text-align:right; }
+    .join-box { background:var(--cue-fill); border:2px solid var(--cue); border-radius:14px; padding:16px; margin:0 0 16px; text-align:center; }
+    .join-box .en, .join-box .ur { text-align:center; }
+    .join-box button { margin-top:10px; background:var(--cue-deep); }
+    .board-gap { text-align:center; color:var(--muted); margin:-2px 0 4px; list-style:none; }
+    .optin { background:var(--soft); border-radius:12px; padding:14px; margin:0 0 14px; }
+    .optin .checkline { margin-bottom:10px; }
+    .optin input[type=text] { max-width:320px; }
 
     /* ---------- Guided steps: the eye follows the apricot ---------- */
     .step {
@@ -261,6 +321,7 @@
         <span class="tibetan" lang="bo">པུར་གི</span>
       </div>
       <h1 class="center"><span class="en">Purgi Language Automatic Speech Recognition Project</span><span class="ur" lang="ur">پرگی زبان دستاویزی منصوبہ</span></h1>
+      <button type="button" class="link header-board" id="headerBoardButton"><span class="inline-bi"><span class="en">🏆 See the leaderboard</span><span class="ur" lang="ur">لیڈر بورڈ دیکھیں</span></span></button>
       <p class="subtitle center"><span class="en">Volunteer registration and language documentation</span><span class="ur" lang="ur">رضاکاروں کی رجسٹریشن اور زبان کی دستاویز بندی</span></p>
     </header>
 
@@ -441,6 +502,16 @@
     <!-- ============ WHAT WOULD YOU LIKE TO DO? ============ -->
     <section class="card hidden" id="modeCard">
       <div class="appbar" data-home="1"></div>
+      <button type="button" class="stats-strip hidden" id="modeStats"></button>
+      <div class="nick-box hidden" id="nickBox">
+        <p id="nickText" style="margin:0 0 10px"></p>
+        <div class="linkbox">
+          <input type="text" id="nickName" maxlength="24" dir="auto" autocomplete="nickname" placeholder="Nickname · عرفی نام">
+          <button type="button" id="nickSave"><span class="en">Show this name</span><span class="ur" lang="ur">یہ نام دکھائیں</span></button>
+        </div>
+        <button type="button" class="link" id="nickKeepId" style="margin-top:6px"><span class="inline-bi"><span class="en">No thanks, keep my ID</span><span class="ur" lang="ur">نہیں، میری آئی ڈی ہی رہنے دیں</span></span></button>
+        <div id="nickStatus" class="status" role="status" aria-live="polite"></div>
+      </div>
       <h2><span class="en">What would you like to do?</span><span class="ur" lang="ur">آپ کیا کرنا چاہیں گے؟</span></h2>
       <ul class="choice-list">
         <li><button type="button" class="choice mode-choice" id="modePromptsButton">
@@ -458,7 +529,66 @@
           <span class="ur" lang="ur">اپنی تخلیقی تحریر شامل کریں</span>
           <span class="meta"><span class="en">Ghazal, poem, song, marsiya, afsana, folk tale … write it and recite it.</span><span class="ur" lang="ur">غزل، نظم، گیت، مرثیہ، افسانہ، لوک کہانی … لکھیں اور پڑھ کر سنائیں۔</span></span>
         </button></li>
+        <li><button type="button" class="choice mode-choice" id="modeBoardButton">
+          <span class="en"><span class="icon">🏆</span>Leaderboard, streaks &amp; badges</span>
+          <span class="ur" lang="ur">لیڈر بورڈ، سلسلے اور اعزازات</span>
+          <span class="meta"><span class="en">See your points, your streak and the top contributors.</span><span class="ur" lang="ur">اپنے پوائنٹس، اپنا سلسلہ اور سب سے زیادہ حصہ لینے والے دیکھیں۔</span></span>
+        </button></li>
       </ul>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section class="card hidden" id="boardCard">
+      <div class="appbar"></div>
+      <div class="topnav"><button type="button" class="link hidden" id="boardHomeButton"><span class="inline-bi"><span class="en">← Home</span><span class="ur" lang="ur">واپس</span></span></button></div>
+      <h2><span class="en">🏆 Leaderboard</span><span class="ur" lang="ur">لیڈر بورڈ</span></h2>
+      <details class="rules">
+        <summary><span class="inline-bi"><span class="en">ⓘ Rules: how points, streaks and badges work</span><span class="ur" lang="ur">قواعد: پوائنٹس، سلسلے اور اعزازات کیسے ملتے ہیں</span></span></summary>
+        <ul>
+          <li><span class="en">Points: word or number 1 · sentence 2 · +1 if also written in Urdu script · +1 if in Tibetan script · +1 for your own word or sentence · creative piece 5, plus 1 for every minute of recitation.</span>
+              <span class="ur" lang="ur">پوائنٹس: لفظ یا عدد 1 · جملہ 2 · اردو رسم الخط میں بھی لکھنے پر +1 · تبتی رسم الخط میں +1 · اپنے لفظ یا جملے پر +1 · تخلیقی تحریر 5، اور پڑھ کر سنانے کے ہر منٹ کا 1۔</span></li>
+          <li><span class="en">🔥 Streak: record at least 5 a day. Miss a day and it starts again.</span>
+              <span class="ur" lang="ur">🔥 سلسلہ: روزانہ کم از کم 5 ریکارڈ کریں۔ ایک دن چھوٹ گیا تو سلسلہ دوبارہ شروع ہوگا۔</span></li>
+          <li><span class="en">⭐ Streak bonus: after your first 5 of the day, every 3rd word or sentence earns +1 extra, and every 3rd creative piece earns +5 extra. With a streak of 7 days or more, the bonus is doubled. Up to +20 bonus a day.</span>
+              <span class="ur" lang="ur">⭐ سلسلے کا بونس: دن کی پہلی 5 ریکارڈنگ کے بعد ہر تیسرے لفظ یا جملے پر +1 اضافی، اور ہر تیسری تخلیقی تحریر پر +5 اضافی۔ 7 دن یا زیادہ کے سلسلے پر بونس دوگنا۔ روزانہ زیادہ سے زیادہ +20 بونس۔</span></li>
+          <li><span class="en">👑 Top of the day · 🏆 Top of the week (Monday to Sunday) · 🌟 Top of the month: the most points, bonus included. ×3 means three in a row.</span>
+              <span class="ur" lang="ur">👑 دن کا ٹاپر · 🏆 ہفتے کا ٹاپر (پیر سے اتوار) · 🌟 مہینے کا ٹاپر: سب سے زیادہ پوائنٹس، بونس سمیت۔ ×3 کا مطلب مسلسل تین بار۔</span></li>
+          <li><span class="en">Entries the review team rejects lose their points. All rules also count contributions made before they were introduced.</span>
+              <span class="ur" lang="ur">جائزہ ٹیم کے مسترد کیے گئے اندراجات کے پوائنٹس ختم ہو جاتے ہیں۔ تمام قواعد پچھلے اندراجات پر بھی لاگو ہوتے ہیں۔</span></li>
+          <li><span class="en">Names: the nickname a volunteer chose to show, otherwise their Contributor ID.</span>
+              <span class="ur" lang="ur">نام: رضاکار کا منتخب کردہ عرفی نام، ورنہ ان کی کنٹری بیوٹر آئی ڈی۔</span></li>
+        </ul>
+      </details>
+      <div id="boardStatus" class="status" role="status" aria-live="polite"></div>
+      <div id="boardBody" class="hidden">
+        <div class="join-box hidden" id="boardJoin">
+          <span class="en"><strong>Want to see your name here?</strong> Join and record Purgi in your own voice. It only takes a few minutes.</span>
+          <span class="ur" lang="ur"><strong>کیا آپ اپنا نام یہاں دیکھنا چاہتے ہیں؟</strong> شامل ہوں اور پرگی اپنی آواز میں ریکارڈ کریں۔ صرف چند منٹ لگتے ہیں۔</span>
+          <button type="button" id="boardJoinButton"><span class="en">Join now →</span><span class="ur" lang="ur">ابھی شامل ہوں</span></button>
+        </div>
+        <div class="my-stats" id="myStats"></div>
+        <ul class="champs" id="champs"></ul>
+        <div class="tabs" role="tablist" id="boardTabs">
+          <button type="button" role="tab" data-tab="today"><span class="en">Today</span><span class="ur" lang="ur">آج</span></button>
+          <button type="button" role="tab" data-tab="week"><span class="en">This week</span><span class="ur" lang="ur">اس ہفتے</span></button>
+          <button type="button" role="tab" data-tab="month"><span class="en">This month</span><span class="ur" lang="ur">اس مہینے</span></button>
+          <button type="button" role="tab" data-tab="all"><span class="en">All time</span><span class="ur" lang="ur">اب تک</span></button>
+        </div>
+        <ol class="board-list" id="boardList"></ol>
+
+        <div class="optin" id="optinBox">
+          <label class="checkline"><input type="checkbox" id="optinShow">
+            <span><span class="en">Show my name on the leaderboard</span><span class="ur" lang="ur">لیڈر بورڈ پر میرا نام دکھائیں</span></span></label>
+          <div class="field" style="margin-bottom:10px">
+            <label for="optinName"><span class="en">Name to show (a nickname is fine)</span><span class="ur" lang="ur">دکھایا جانے والا نام (کوئی عرفی نام بھی چلے گا)</span></label>
+            <input type="text" id="optinName" maxlength="24" dir="auto" autocomplete="nickname">
+          </div>
+          <button type="button" class="secondary" id="optinSave"><span class="en">Save</span><span class="ur" lang="ur">محفوظ کریں</span></button>
+          <p class="small" style="margin:10px 0 0"><span class="en">If you don't tick this, you appear by your Contributor ID.</span><span class="ur" lang="ur">اگر آپ اسے منتخب نہ کریں تو آپ اپنی کنٹری بیوٹر آئی ڈی کے ساتھ نظر آئیں گے۔</span></p>
+          <div id="optinStatus" class="status" role="status" aria-live="polite"></div>
+        </div>
+
+      </div>
     </section>
 
     <!-- ============ CHOOSE A TOPIC ============ -->
@@ -763,6 +893,14 @@
   <!-- Background saving of Translate & record answers -->
   <div id="uploadBar" class="upload-bar hidden" role="status" aria-live="polite"></div>
   <iframe name="queueFrame" id="queueFrame" title="Background upload" class="hidden"></iframe>
+  <iframe name="boardFrame" id="boardFrame" title="Leaderboard" class="hidden"></iframe>
+  <form id="boardForm" class="hidden" action="https://script.google.com/macros/s/AKfycbxLznMWthZTOPp_Hx3fK_9-FSQO3MxV-YtnaNXQ9VfWiJvM5GWLotQ21IRgMWhyrVchZw/exec"
+        method="post" target="boardFrame" accept-charset="UTF-8">
+    <input type="hidden" name="action" value="board">
+    <input type="hidden" name="contributorId"><input type="hidden" name="accessKey">
+    <input type="hidden" name="displayName"><input type="hidden" name="show">
+    <input type="hidden" name="clientRef">
+  </form>
   <form id="queueForm" class="hidden" action="https://script.google.com/macros/s/AKfycbxLznMWthZTOPp_Hx3fK_9-FSQO3MxV-YtnaNXQ9VfWiJvM5GWLotQ21IRgMWhyrVchZw/exec"
         method="post" target="queueFrame" accept-charset="UTF-8">
     <input type="hidden" name="action" value="contribute">
@@ -797,7 +935,7 @@
     const $ = function (id) { return document.getElementById(id); };
     const cards = ["pickerCard", "nameCard", "signInCard", "registrationCard", "registeredCard",
                    "modeCard", "domainCard", "contributionCard", "savedCard", "topicDoneCard",
-                   "creativeCard", "creativeSavedCard"];
+                   "creativeCard", "creativeSavedCard", "boardCard"];
 
     /* ---------- English + Urdu helpers ---------- */
 
@@ -907,6 +1045,7 @@
     // A personal link (#c=…&k=…) adds that person to this device, then is removed from the address bar.
     function readPersonalLink() {
       if (!location.hash || location.hash.length < 5) return null;
+      if (/^#leaderboard$/i.test(location.hash)) return null;   // public leaderboard address
       const parsed = parseLink(location.hash);
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
       return parsed ? addFromLink(parsed) : null;
@@ -1033,7 +1172,9 @@
       if (!contributor) { showStart(); return; }
       clearRecording();
       renderAppBars();
+      renderModeStats();
       show("modeCard");
+      loadBoard(false);
     }
 
     /* ---------- Talking to Apps Script (hidden iframe + postMessage) ---------- */
@@ -1086,6 +1227,7 @@
       if (!isTrustedBackendOrigin(event.origin)) return;
       if (!event.data || event.data.type !== "PURGI_BACKEND_RESULT") return;
       const reply = event.data.data || {};
+      if (reply.clientRef && String(reply.clientRef).indexOf("board") === 0) { onBoardReply(reply); return; }
       if (reply.clientRef) { onQueueReply(reply); return; }
       if (!pending) return;
       const kind = pending.kind;
@@ -1729,6 +1871,8 @@
       if (reply.success || already) {
         uploadQueue.shift();
         retryNote = false;
+        if (reply.success) countLocalRecording(item.contributorId);
+        if (!uploadQueue.length) setTimeout(function () { loadBoard(true); }, 1500);
         if (!uploadQueue.length) setBar("ok", "✓ All your recordings are saved.", "✓ آپ کی تمام ریکارڈنگز محفوظ ہو گئیں۔");
         else updateBar();
       } else if (item.tries < QUEUE_MAX_TRIES && (reply.timedOut || /wait a moment/i.test(message) || !message)) {
@@ -1753,7 +1897,7 @@
       if (uploadQueue.length) { e.preventDefault(); e.returnValue = ""; }
     });
 
-    /* ---------- Guided steps: one apricot "do this now", green ✓ when done ---------- */
+    /* ---------- Guided steps (JS): one apricot "do this now", green ✓ when done ---------- */
 
     function hasText(id) { return !!$(id).value.trim(); }
     const STEP_RULES = {
@@ -1908,8 +2052,9 @@
         promptState.done.add(p.id);
         p.c = (Number(p.c) || 0) + 1;
         nextPrompt();
-        setStatus($("savedBanner"), "good", "Sent ✓ It is being saved in the background. Here is the next one.",
-          "بھیج دیا گیا ✓ پس منظر میں محفوظ ہو رہا ہے۔ یہ اگلا ہے۔");
+        const sl = streakLine(queuedFor(contributor.id));
+        setStatus($("savedBanner"), "good", "Sent ✓ It is being saved in the background. Here is the next one." + (sl ? "  " + sl[0] : ""),
+          "بھیج دیا گیا ✓ پس منظر میں محفوظ ہو رہا ہے۔ یہ اگلا ہے۔" + (sl ? "  " + sl[1] : ""));
         if (!$("savedBanner").closest(".hidden")) $("savedBanner").scrollIntoView({ block: "start" });
         return;
       }
@@ -2089,12 +2234,349 @@
       if (result.success) {
         $("creativeSavedId").textContent = result.workId || "";
         clearRecording();
+        countLocalRecording(contributor.id);
         show("creativeSavedCard");
+        setTimeout(function () { loadBoard(true); }, 1000);
       } else {
         setStatus(crStatus, "bad", result.message ||
           biText("Your piece could not be saved. Please try again.", "آپ کی تحریر محفوظ نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔"));
       }
     }
+
+    /* ---------- Leaderboard, streaks and badges ---------- */
+
+    let board = null, boardFor = null, boardAt = 0, boardWait = null, boardTab = "week";
+
+    function sendBoard(action, extra) {
+      if (!contributor && action !== "publicboard") return;
+      const f = $("boardForm");
+      f.elements.action.value = action;
+      f.elements.contributorId.value = contributor ? contributor.id : "";
+      f.elements.accessKey.value = contributor ? contributor.key : "";
+      f.elements.displayName.value = (extra && extra.displayName) || "";
+      f.elements.show.value = (extra && extra.show) || "";
+      f.elements.clientRef.value = "board" + Date.now().toString(36);
+      clearTimeout(boardWait);
+      boardWait = setTimeout(function () {
+        $("optinSave").disabled = false;
+        if (nickSaving) {
+          nickSaving = false; $("nickSave").disabled = false;
+          setStatus($("nickStatus"), "bad", "It could not be saved. Please check your internet and try again.",
+            "محفوظ نہیں ہو سکا۔ اپنا انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔");
+        }
+        if (!$("boardCard").classList.contains("hidden") && !board) {
+          setStatus($("boardStatus"), "bad", "The leaderboard could not be loaded. Please check your internet and try again.",
+            "لیڈر بورڈ لوڈ نہیں ہو سکا۔ اپنا انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔");
+        }
+      }, RESPONSE_TIMEOUT_MS);
+      f.submit();
+    }
+
+    function loadBoard(force) {
+      const who = contributor ? contributor.id : "public";
+      if (!force && boardFor === who && Date.now() - boardAt < 60000) return;
+      sendBoard(contributor ? "board" : "publicboard");
+    }
+
+    function onBoardReply(reply) {
+      clearTimeout(boardWait);
+      const wasSaving = $("optinSave").disabled;
+      $("optinSave").disabled = false;
+      const wasNick = nickSaving;
+      nickSaving = false;
+      $("nickSave").disabled = false;
+      if (wasNick) {
+        if (reply.success && reply.board) {
+          if (contributor) markNickDecided(contributor.id);
+          nickThanks = true;
+          setStatus($("nickStatus"), "good", "Saved ✓ Your nickname is now on the leaderboard.", "محفوظ ہو گیا ✓ آپ کا عرفی نام اب لیڈر بورڈ پر ہے۔");
+          setTimeout(function () { nickThanks = false; $("nickBox").classList.add("hidden"); }, 2500);
+        } else {
+          setStatus($("nickStatus"), "bad", reply.message || biText("It could not be saved. Please try again.", "محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"));
+        }
+      }
+      if (!reply.success || !reply.board) {
+        const msg = reply.message || biText("The leaderboard could not be loaded.", "لیڈر بورڈ لوڈ نہیں ہو سکا۔");
+        if (wasSaving) setStatus($("optinStatus"), "bad", msg);
+        else if (!$("boardCard").classList.contains("hidden")) setStatus($("boardStatus"), "bad", msg);
+        return;
+      }
+      board = reply.board; boardFor = board.me ? board.me.id : "public"; boardAt = Date.now();
+      renderModeStats();
+      if (!$("boardCard").classList.contains("hidden")) renderBoard();
+      if (wasSaving) setStatus($("optinStatus"), "good", "Saved ✓", "محفوظ ہو گیا ✓");
+    }
+
+    // Recordings sent but not yet confirmed by the server, for this person.
+    function queuedFor(id) {
+      return uploadQueue.filter(function (q) { return q.contributorId === id; }).length;
+    }
+
+    // A recording was just saved: count it until the next refresh from the server.
+    function countLocalRecording(id) {
+      if (board && boardFor === id) board.me.todayCount++;
+      renderModeStats();
+    }
+
+    function nameOf(entry) {
+      return entry.me ? entry.name + " (you · آپ)" : entry.name;
+    }
+
+    function signedBoard() {
+      return !!(board && board.me && contributor && boardFor === contributor.id);
+    }
+
+    // Where the person stands today. pend = recordings sent but not yet confirmed (counted as words).
+    function todayState(pend) {
+      const m = board.me, r = board.rules || {};
+      const min = r.streakMin || 5, every = r.every || 3;
+      const count = m.todayCount + (pend || 0);
+      const reached = count >= min;
+      const streak = m.todayCount >= min ? m.streak : (reached ? m.streak + 1 : m.streak);
+      const newAfter = Math.max(0, (pend || 0) - Math.max(0, min - m.todayCount));
+      const afterWords = m.todayAfterWords + newAfter;
+      const factor = streak >= (r.longDays || 7) ? (r.factor || 2) : 1;
+      return {
+        min: min, every: every, count: count, reached: reached, streak: streak,
+        left: Math.max(min - count, 0),
+        next: every - (afterWords % every), doneOfEvery: afterWords % every,
+        unit: (r.word || 1) * factor, creativeUnit: (r.creative || 5) * factor, doubled: factor > 1,
+        bonus: m.todayBonus, capped: m.todayBonus >= (r.cap || 20), cap: r.cap || 20
+      };
+    }
+
+    // [english, urdu] describing the streak; extra = recordings sent but not yet counted.
+    function streakLine(extra) {
+      if (!signedBoard()) return null;
+      const t = todayState(extra);
+      if (!t.reached) {
+        if (board.me.streak > 0) {
+          return ["🔥 " + board.me.streak + "-day streak: record " + t.left + " more today to keep it!",
+                  "🔥 " + board.me.streak + " دن کا سلسلہ: اسے برقرار رکھنے کے لیے آج " + t.left + " اور ریکارڈ کریں!"];
+        }
+        return ["Record " + t.left + " more today to start a streak 🔥",
+                "سلسلہ شروع کرنے کے لیے آج " + t.left + " اور ریکارڈ کریں 🔥"];
+      }
+      const head = "🔥 " + t.streak + "-day streak kept · " + t.count + " today. ";
+      const headUr = "🔥 " + t.streak + " دن کا سلسلہ برقرار · آج " + t.count + "۔ ";
+      const got = t.bonus > 0 ? " Bonus today: +" + t.bonus + " ⭐" : "";
+      const gotUr = t.bonus > 0 ? " آج کا بونس: +" + t.bonus + " ⭐" : "";
+      if (t.capped) {
+        return [head + "Today's bonus limit (+" + t.cap + ") reached: every recording still earns its normal points. Keep going!",
+                headUr + "آج کی بونس حد (+" + t.cap + ") پوری ہو گئی: ہر ریکارڈنگ پر عام پوائنٹس اب بھی ملتے ہیں۔ جاری رکھیں!"];
+      }
+      return [head + "Keep going: every 3 more earn +" + t.unit + " bonus" + (t.doubled ? " (doubled for your 7-day+ streak!)" : "") +
+                ". Next bonus in " + t.next + "." + got,
+              headUr + "جاری رکھیں: ہر 3 مزید پر +" + t.unit + " بونس" + (t.doubled ? " (7 دن+ کے سلسلے پر دوگنا!)" : "") +
+                "۔ اگلا بونس " + t.next + " کے بعد۔" + gotUr];
+    }
+
+    // One-time question: show a nickname on the leaderboard, or keep the Contributor ID?
+    const NICK_DECIDED_KEY = "purgiNickDecided";
+    function nickDecided(id) {
+      try { return (JSON.parse(localStorage.getItem(NICK_DECIDED_KEY) || "[]")).indexOf(id) !== -1; } catch (e) { return false; }
+    }
+    function markNickDecided(id) {
+      try {
+        const list = JSON.parse(localStorage.getItem(NICK_DECIDED_KEY) || "[]");
+        if (list.indexOf(id) === -1) list.push(id);
+        localStorage.setItem(NICK_DECIDED_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+    let nickSaving = false, nickThanks = false;
+    function renderNickBox() {
+      const box = $("nickBox");
+      const ask = signedBoard() && !board.me.show && !nickDecided(contributor.id);
+      if (!ask) { if (!nickSaving && !nickThanks) box.classList.add("hidden"); return; }
+      if (!box.classList.contains("hidden")) return;   // already showing; keep what they typed
+      setBi($("nickText"), "🏆 You're on the leaderboard as " + contributor.id + ". Want to show a nickname instead?",
+        "🏆 آپ لیڈر بورڈ پر " + contributor.id + " کے طور پر ہیں۔ کیا اس کی جگہ کوئی عرفی نام دکھانا چاہیں گے؟");
+      $("nickName").value = board.me.displayName || contributor.name || "";
+      setStatus($("nickStatus"), "", "");
+      box.classList.remove("hidden");
+    }
+    $("nickSave").addEventListener("click", function () {
+      const name = $("nickName").value.trim();
+      if (!name) {
+        setStatus($("nickStatus"), "bad", "Please type a nickname.", "براہِ کرم کوئی عرفی نام لکھیں۔");
+        $("nickName").focus();
+        return;
+      }
+      nickSaving = true;
+      $("nickSave").disabled = true;
+      setStatus($("nickStatus"), "info", "Saving…", "محفوظ ہو رہا ہے…");
+      sendBoard("setdisplay", { displayName: name, show: "yes" });
+    });
+    $("nickKeepId").addEventListener("click", function () {
+      if (contributor) markNickDecided(contributor.id);
+      $("nickBox").classList.add("hidden");
+    });
+
+    function renderModeStats() {
+      renderNickBox();
+      const strip = $("modeStats");
+      if (!signedBoard()) { strip.classList.add("hidden"); return; }
+      const m = board.me, line = streakLine(queuedFor(contributor.id));
+      strip.textContent = "";
+      const a = document.createElement("span"); a.className = "line";
+      setBi(a, line[0], line[1]);
+      const b = document.createElement("span"); b.className = "inline-bi";
+      setBi(b, "⭐ " + m.total + " points", "⭐ " + m.total + " پوائنٹس");
+      const go = document.createElement("span"); go.className = "go"; go.textContent = "🏆 →";
+      strip.appendChild(a); strip.appendChild(b); strip.appendChild(go);
+      strip.classList.remove("hidden");
+    }
+
+    function badgeTags(b, streak) {
+      const t = [];
+      if (streak > 0) t.push("🔥" + streak);
+      if (b.day) t.push("👑" + (b.day > 1 ? "×" + b.day : ""));
+      if (b.week) t.push("🏆" + (b.week > 1 ? "×" + b.week : ""));
+      if (b.month) t.push("🌟" + (b.month > 1 ? "×" + b.month : ""));
+      return t.join("   ");
+    }
+
+    function statBlock(num, en, ur) {
+      const d = document.createElement("div");
+      const n = document.createElement("div"); n.className = "big-num"; n.textContent = num;
+      const l = document.createElement("div"); l.className = "big-label"; setBi(l, en, ur);
+      d.appendChild(n); d.appendChild(l);
+      return d;
+    }
+
+    function renderBoard() {
+      setStatus($("boardStatus"), "", "");
+      $("boardBody").classList.remove("hidden");
+      const signed = signedBoard();
+      $("boardJoin").classList.toggle("hidden", signed);
+      $("myStats").classList.toggle("hidden", !signed);
+      $("optinBox").classList.toggle("hidden", !signed);
+      $("boardHomeButton").classList.toggle("hidden", !!contributor);
+
+      if (signed) {
+        const m = board.me;
+        const box = $("myStats"); box.textContent = "";
+        const row = document.createElement("div"); row.className = "row";
+        row.appendChild(statBlock("🔥 " + m.streak, "day streak", "دن کا سلسلہ"));
+        row.appendChild(statBlock("⭐ " + m.total, "points", "پوائنٹس"));
+        row.appendChild(statBlock("+" + (m.bonusTotal || 0), "bonus points", "بونس پوائنٹس"));
+        row.appendChild(statBlock(String(m.bestStreak), "best streak", "بہترین سلسلہ"));
+        const mine = (board.lists.all || []).filter(function (e) { return e.me; })[0];
+        if (mine) row.appendChild(statBlock("#" + mine.rank, "overall rank", "مجموعی درجہ"));
+        box.appendChild(row);
+        const pend = queuedFor(contributor.id);
+        const line = streakLine(pend);
+        const msg = document.createElement("div"); msg.className = "streak-msg"; setBi(msg, line[0], line[1]);
+        box.appendChild(msg);
+        const t = todayState(pend);
+        const bar = document.createElement("div"); bar.className = "progress";
+        const fill = document.createElement("span");
+        const cap = document.createElement("div"); cap.className = "big-label";
+        if (!t.reached) {
+          fill.style.width = (100 * t.count / t.min) + "%";
+          setBi(cap, "Today: " + t.count + " of " + t.min + " for your streak", "آج: سلسلے کے لیے " + t.min + " میں سے " + t.count);
+        } else {
+          fill.style.width = (100 * t.doneOfEvery / t.every) + "%";
+          setBi(cap, "Next bonus: " + t.doneOfEvery + " of " + t.every + " · today " + t.count + " recordings",
+            "اگلا بونس: " + t.every + " میں سے " + t.doneOfEvery + " · آج " + t.count + " ریکارڈنگ");
+        }
+        bar.appendChild(fill); box.appendChild(bar); box.appendChild(cap);
+        const bd = m.badges || {};
+        if (bd.daysWon || bd.weeksWon || bd.monthsWon) {
+          const won = document.createElement("div"); won.className = "streak-msg";
+          setBi(won, "Your badges: 👑 " + (bd.daysWon || 0) + " days · 🏆 " + (bd.weeksWon || 0) + " weeks · 🌟 " + (bd.monthsWon || 0) + " months on top",
+            "آپ کے اعزازات: 👑 " + (bd.daysWon || 0) + " دن · 🏆 " + (bd.weeksWon || 0) + " ہفتے · 🌟 " + (bd.monthsWon || 0) + " مہینے سب سے آگے");
+          box.appendChild(won);
+        }
+      }
+
+      // Toppers of the last finished day, week and month
+      const champs = $("champs"); champs.textContent = "";
+      [["day", "👑 Yesterday's topper", "👑 کل کا ٹاپر", "days", "دن"],
+       ["week", "🏆 Last week's topper", "🏆 پچھلے ہفتے کا ٹاپر", "weeks", "ہفتے"],
+       ["month", "🌟 Last month's topper", "🌟 پچھلے مہینے کا ٹاپر", "months", "مہینے"]].forEach(function (c) {
+        const list = board.holders[c[0]] || [];
+        if (!list.length) return;
+        const names = list.map(nameOf).join(", ");
+        const run = Math.max.apply(null, list.map(function (h) { return h.run || 1; }));
+        const li = document.createElement("li");
+        setBi(li, c[1] + ": " + names + (run > 1 ? " · " + run + " " + c[3] + " in a row!" : ""),
+          c[2] + ": " + names + (run > 1 ? " · مسلسل " + run + " " + c[4] + "!" : ""));
+        champs.appendChild(li);
+      });
+
+      // Tabs and the list
+      document.querySelectorAll("#boardTabs button").forEach(function (t) {
+        t.setAttribute("aria-selected", t.dataset.tab === boardTab ? "true" : "false");
+      });
+      const ol = $("boardList"); ol.textContent = "";
+      const entries = board.lists[boardTab] || [];
+      if (!entries.length) {
+        const li = document.createElement("li"); li.className = "board-gap";
+        setBi(li, "No recordings yet. Be the first!", "ابھی کوئی ریکارڈنگ نہیں۔ پہلے آپ بنیں!");
+        ol.appendChild(li);
+      }
+      entries.forEach(function (e, i) {
+        if (i >= 10 && e.me) {
+          const gap = document.createElement("li"); gap.className = "board-gap"; gap.textContent = "⋯";
+          ol.appendChild(gap);
+        }
+        const li = document.createElement("li"); li.className = "board-row" + (e.me ? " me" : "");
+        const rank = document.createElement("span"); rank.className = "rank";
+        rank.textContent = e.rank === 1 ? "🥇" : e.rank === 2 ? "🥈" : e.rank === 3 ? "🥉" : String(e.rank);
+        const who = document.createElement("span"); who.className = "who";
+        const nm = document.createElement("b"); nm.textContent = nameOf(e);
+        const tags = document.createElement("span"); tags.className = "tags"; tags.textContent = badgeTags(e.badges || {}, e.streak);
+        who.appendChild(nm); who.appendChild(tags);
+        const pts = document.createElement("span"); pts.className = "pts"; pts.textContent = e.pts + " ⭐";
+        li.appendChild(rank); li.appendChild(who); li.appendChild(pts);
+        ol.appendChild(li);
+      });
+
+      // Opt-in
+      if (signed) {
+        $("optinShow").checked = !!board.me.show;
+        if (!$("optinName").value) $("optinName").value = board.me.displayName || (contributor && contributor.name) || "";
+      }
+    }
+
+    document.querySelectorAll("#boardTabs button").forEach(function (t) {
+      t.addEventListener("click", function () { boardTab = t.dataset.tab; if (board) renderBoard(); });
+    });
+
+    function openBoard() {
+      renderAppBars();
+      $("optinName").value = "";
+      setStatus($("optinStatus"), "", "");
+      if (board && boardFor === (contributor ? contributor.id : "public")) renderBoard();
+      else {
+        $("boardBody").classList.add("hidden");
+        setStatus($("boardStatus"), "info", "Loading…", "لوڈ ہو رہا ہے…");
+      }
+      show("boardCard");
+      loadBoard(true);
+    }
+    $("modeBoardButton").addEventListener("click", openBoard);
+    $("headerBoardButton").addEventListener("click", function () { if (!pending) openBoard(); });
+    $("boardHomeButton").addEventListener("click", function () { showStart(); });
+    $("boardJoinButton").addEventListener("click", function () {
+      if (people.length) showPicker(); else showRegistration();
+    });
+    $("modeStats").addEventListener("click", openBoard);
+
+    $("optinSave").addEventListener("click", function () {
+      const showName = $("optinShow").checked;
+      const name = $("optinName").value.trim();
+      if (showName && !name) {
+        setStatus($("optinStatus"), "bad", "Please type the name you want to show.", "براہِ کرم وہ نام لکھیں جو آپ دکھانا چاہتے ہیں۔");
+        $("optinName").focus();
+        return;
+      }
+      $("optinSave").disabled = true;
+      if (contributor) markNickDecided(contributor.id);
+      setStatus($("optinStatus"), "info", "Saving…", "محفوظ ہو رہا ہے…");
+      sendBoard("setdisplay", { displayName: name, show: showName ? "yes" : "no" });
+    });
 
     $("creativeAnotherButton").addEventListener("click", openCreative);
     $("creativeMenuButton").addEventListener("click", showMode);
@@ -2131,12 +2613,17 @@
     // A personal link pasted into a tab that already has this page open only changes the #part.
     window.addEventListener("hashchange", function () {
       if (pending) return;
+      if (/^#leaderboard$/i.test(location.hash)) { openBoard(); return; }
       const linked = readPersonalLink();
       if (linked) openFromLink(linked);
     });
 
     const linked = readPersonalLink();
     if (linked) openFromLink(linked);
+    else if (/^#leaderboard$/i.test(location.hash)) {
+      if (people.length === 1) contributor = people[0];   // the only person on this device sees their own figures too
+      openBoard();
+    }
     else showStart();
   })();
   </script>

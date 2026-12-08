@@ -264,6 +264,21 @@
     .nick-box .linkbox input { font-size:16px; }
     .nick-box .linkbox button { font-size:15px; }
     #contributionForm.mode-unique .own-only, #contributionForm:not(.mode-unique) .unique-only { display:none !important; }
+    .challenge-strip {
+      display:block; width:100%; text-align:center; margin:0 0 12px; padding:12px 14px; border-radius:12px;
+      background:linear-gradient(135deg, #17365d, #245b91); color:#fff; border:none; font:700 16px Arial,sans-serif;
+    }
+    .challenge-strip .en, .challenge-strip .ur { text-align:center; color:#fff; }
+    .challenge-strip .ur { line-height:2; }
+    .challenge-strip:hover { background:linear-gradient(135deg, #102a4a, #1d4c7a); }
+    .challenge-head { background:#eef3f8; border:2px solid var(--navy); border-radius:12px; padding:12px 14px; margin:0 0 12px; text-align:center; }
+    .challenge-head .en, .challenge-head .ur { text-align:center; }
+    .challenge-head .ur { line-height:2; }
+    .challenge-head b { font-size:17px; color:var(--navy); }
+    .board-row .course { display:block; font-size:13px; color:var(--blue); }
+    .mini-progress { height:6px; background:#e4dccd; border-radius:4px; margin-top:5px; overflow:hidden; }
+    .mini-progress > span { display:block; height:100%; background:var(--cue); }
+    .mini-progress.full > span { background:var(--good); }
     .header-board { display:block; margin:4px auto 6px; font-size:15px; text-align:center; }
     .header-board .inline-bi .en, .header-board .inline-bi .ur { text-align:center; }
     details.rules { margin:-4px 0 14px; font-size:14px; color:var(--muted); }
@@ -555,6 +570,7 @@
     <!-- ============ WHAT WOULD YOU LIKE TO DO? ============ -->
     <section class="card hidden" id="modeCard">
       <div class="appbar" data-home="1"></div>
+      <button type="button" class="challenge-strip hidden" id="challengeStrip"></button>
       <button type="button" class="stats-strip hidden" id="modeStats"></button>
       <div class="nick-box hidden" id="nickBox">
         <p id="nickText" style="margin:0 0 10px"></p>
@@ -595,6 +611,38 @@
       </ul>
     </section>
 
+    <!-- ============ PURGI CHALLENGE FOR UOL STUDENTS ============ -->
+    <section class="card hidden" id="challengeCard">
+      <div class="appbar"></div>
+      <h2><span class="en">🎓 Purgi Challenge for UoL Students</span><span class="ur" lang="ur">یو او ایل طلبہ کے لیے پرگی مقابلہ</span></h2>
+      <p class="intro"><span class="en">For students of the Department of Computer Science &amp; IT, University of Ladakh. Points you earn from <b>8 December</b> until <b>11:59 pm, Monday 15 December</b> count. Aim for at least <b>250 points</b>. The top five receive a certificate from the Head of Department, after the review team checks the entries.</span>
+         <span class="ur" lang="ur">شعبۂ کمپیوٹر سائنس و آئی ٹی، یونیورسٹی آف لداخ کے طلبہ کے لیے۔ <b>8 دسمبر</b> سے <b>پیر 15 دسمبر رات 11:59 بجے</b> تک کمائے گئے پوائنٹس شمار ہوں گے۔ کم از کم <b>250 پوائنٹس</b> کا ہدف رکھیں۔ جائزہ ٹیم کی جانچ کے بعد سرفہرست پانچ کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ دیا جائے گا۔</span></p>
+      <div class="field">
+        <label for="chNick"><span class="en">Your nickname (shown on the challenge board)</span><span class="ur" lang="ur">آپ کا عرفی نام (مقابلے کے بورڈ پر دکھایا جائے گا)</span></label>
+        <input type="text" id="chNick" maxlength="24" dir="auto" autocomplete="nickname">
+      </div>
+      <div class="field">
+        <label for="chCourse"><span class="en">Course and semester</span><span class="ur" lang="ur">کورس اور سمسٹر</span></label>
+        <select id="chCourse">
+          <option value="">Choose · منتخب کریں</option>
+              <option value="Integrated BCA-MCA · Sem 1">Integrated BCA-MCA · Sem 1</option>
+              <option value="Integrated BCA-MCA · Sem 3">Integrated BCA-MCA · Sem 3</option>
+              <option value="Integrated BCA-MCA · Sem 5">Integrated BCA-MCA · Sem 5</option>
+              <option value="Integrated BCA-MCA · Sem 7">Integrated BCA-MCA · Sem 7</option>
+              <option value="MCA · Sem 1">MCA · Sem 1</option>
+              <option value="MCA · Sem 3">MCA · Sem 3</option>
+        </select>
+      </div>
+      <label class="checkline"><input type="checkbox" id="chConfirm">
+        <span><span class="en">I am a student of the Department of Computer Science &amp; IT, University of Ladakh.</span><span class="ur" lang="ur">میں شعبۂ کمپیوٹر سائنس و آئی ٹی، یونیورسٹی آف لداخ کا طالب علم / کی طالبہ ہوں۔</span></span></label>
+      <p class="small"><span class="en">Your nickname, course and semester appear on the challenge board. Your real name and email stay private. Taking part is voluntary.</span>
+         <span class="ur" lang="ur">آپ کا عرفی نام، کورس اور سمسٹر مقابلے کے بورڈ پر نظر آئیں گے۔ آپ کا اصل نام اور ای میل خفیہ رہیں گے۔ شرکت رضاکارانہ ہے۔</span></p>
+      <div class="button-row">
+        <button type="button" id="chJoinButton"><span class="en">Join the challenge</span><span class="ur" lang="ur">مقابلے میں شامل ہوں</span></button>
+      </div>
+      <div id="chStatus" class="status" role="status" aria-live="polite"></div>
+    </section>
+
     <!-- ============ LEADERBOARD ============ -->
     <section class="card hidden" id="boardCard">
       <div class="appbar"></div>
@@ -631,7 +679,9 @@
           <button type="button" role="tab" data-tab="week"><span class="en">This week</span><span class="ur" lang="ur">اس ہفتے</span></button>
           <button type="button" role="tab" data-tab="month"><span class="en">This month</span><span class="ur" lang="ur">اس مہینے</span></button>
           <button type="button" role="tab" data-tab="all"><span class="en">All time</span><span class="ur" lang="ur">اب تک</span></button>
+          <button type="button" role="tab" data-tab="challenge"><span class="en">🎓 UoL Challenge</span><span class="ur" lang="ur">یو او ایل مقابلہ</span></button>
         </div>
+        <div class="challenge-head hidden" id="challengeHead"></div>
         <ol class="board-list" id="boardList"></ol>
 
         <div class="optin" id="optinBox">
@@ -1025,7 +1075,7 @@
         method="post" target="boardFrame" accept-charset="UTF-8">
     <input type="hidden" name="action" value="board">
     <input type="hidden" name="contributorId"><input type="hidden" name="accessKey">
-    <input type="hidden" name="displayName"><input type="hidden" name="show">
+    <input type="hidden" name="displayName"><input type="hidden" name="show"><input type="hidden" name="course">
     <input type="hidden" name="clientRef">
   </form>
   <form id="queueForm" class="hidden" action="https://script.google.com/macros/s/AKfycbxLznMWthZTOPp_Hx3fK_9-FSQO3MxV-YtnaNXQ9VfWiJvM5GWLotQ21IRgMWhyrVchZw/exec"
@@ -1063,7 +1113,7 @@
     const $ = function (id) { return document.getElementById(id); };
     const cards = ["pickerCard", "nameCard", "signInCard", "registrationCard", "registeredCard",
                    "modeCard", "domainCard", "contributionCard", "savedCard", "topicDoneCard",
-                   "creativeCard", "creativeSavedCard", "boardCard"];
+                   "creativeCard", "creativeSavedCard", "boardCard", "challengeCard"];
 
     /* ---------- English + Urdu helpers ---------- */
 
@@ -1173,7 +1223,7 @@
     // A personal link (#c=…&k=…) adds that person to this device, then is removed from the address bar.
     function readPersonalLink() {
       if (!location.hash || location.hash.length < 5) return null;
-      if (/^#leaderboard$/i.test(location.hash)) return null;   // public leaderboard address
+      if (/^#(leaderboard|challenge)$/i.test(location.hash)) return null;   // public leaderboard / challenge address
       const parsed = parseLink(location.hash);
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
       return parsed ? addFromLink(parsed) : null;
@@ -1298,6 +1348,9 @@
 
     function showMode() {
       if (!contributor) { showStart(); return; }
+      let wantCh = false;
+      try { wantCh = sessionStorage.getItem("purgiWantChallenge") === "1"; sessionStorage.removeItem("purgiWantChallenge"); } catch (e) {}
+      if (wantCh) { openChallenge(); return; }
       clearRecording();
       renderAppBars();
       renderModeStats();
@@ -2579,6 +2632,106 @@
       }
     }
 
+    /* ---------- Purgi Challenge for UoL Students ---------- */
+
+    function challengeInfo() { return board && board.challenge ? board.challenge : null; }
+    function msLeft() {
+      const c = challengeInfo(); if (!c) return 0;
+      return Math.max(0, new Date(c.end + "T23:59:59+05:30").getTime() - Date.now());
+    }
+    // Whole days left; 0 on the final day (shown as "last day"), -1 once it is over.
+    function daysLeft() { const ms = msLeft(); return ms > 0 ? Math.floor(ms / 86400000) : -1; }
+    function leftText(left) {
+      return left === 0 ? ["last day!", "آخری دن!"] : [left + (left === 1 ? " day" : " days") + " left", left + " دن باقی"];
+    }
+    function challengeOpen() { const c = challengeInfo(); return !!c && !c.ended && msLeft() > 0; }
+    function joined() { return signedBoard() && !!board.me.challengeCourse; }
+
+    function renderChallengeStrip() {
+      const strip = $("challengeStrip");
+      if (!signedBoard() || !challengeInfo()) { strip.classList.add("hidden"); return; }
+      const c = challengeInfo(), left = daysLeft();
+      strip.textContent = "";
+      const t = document.createElement("span");
+      if (joined()) {
+        const pts = board.me.challengePts || 0;
+        if (c.ended || left < 0) setBi(t, "🎓 UoL Challenge finished: you scored " + pts + " points. See the final standings →",
+                                        "🎓 یو او ایل مقابلہ ختم: آپ نے " + pts + " پوائنٹس حاصل کیے۔ حتمی نتائج دیکھیں ←");
+        else setBi(t, "🎓 UoL Challenge: " + pts + " / " + c.target + " points · " + leftText(left)[0] + " →",
+                      "🎓 یو او ایل مقابلہ: " + c.target + " میں سے " + pts + " پوائنٹس · " + leftText(left)[1] + " ←");
+      } else if (challengeOpen()) {
+        setBi(t, "🎓 Purgi Challenge for UoL Students, 8–15 Dec: join now →", "🎓 یو او ایل طلبہ کے لیے پرگی مقابلہ، 8–15 دسمبر: ابھی شامل ہوں ←");
+      } else { strip.classList.add("hidden"); return; }
+      strip.appendChild(t);
+      strip.classList.remove("hidden");
+    }
+
+    function renderChallengeHead(signed) {
+      const head = $("challengeHead");
+      if (boardTab !== "challenge" || !challengeInfo()) { head.classList.add("hidden"); return; }
+      const c = challengeInfo(), left = daysLeft();
+      head.textContent = "";
+      const t = document.createElement("div");
+      setBi(t, c.title + " · 8 Dec – 11:59 pm, 15 Dec", "یو او ایل طلبہ کے لیے پرگی مقابلہ · 8 دسمبر – 15 دسمبر رات 11:59");
+      t.querySelectorAll("span").forEach(function (sp) { sp.style.fontWeight = "700"; });
+      head.appendChild(t);
+      const st = document.createElement("div");
+      if (c.ended || left < 0) setBi(st, "Final standings, subject to review. Top five: certificate from the Head of Department.",
+                                     "حتمی نتائج، جائزے سے مشروط۔ سرفہرست پانچ: صدرِ شعبہ کی طرف سے سرٹیفکیٹ۔");
+      else setBi(st, "Target: " + c.target + " points · " + leftText(left)[0] + " · Top five get a certificate from the Head of Department",
+                     "ہدف: " + c.target + " پوائنٹس · " + leftText(left)[1] + " · سرفہرست پانچ کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ");
+      head.appendChild(st);
+      if (signed && joined()) {
+        const me = document.createElement("div"); me.style.marginTop = "8px";
+        setBi(me, "You: " + (board.me.challengePts || 0) + " / " + c.target + " points · " + board.me.challengeCourse,
+                  "آپ: " + c.target + " میں سے " + (board.me.challengePts || 0) + " پوائنٹس · " + board.me.challengeCourse);
+        head.appendChild(me);
+      } else if (signed && challengeOpen()) {
+        const b = document.createElement("button"); b.type = "button"; b.style.marginTop = "10px";
+        setBi(b, "Join the challenge", "مقابلے میں شامل ہوں");
+        b.addEventListener("click", openChallenge);
+        head.appendChild(b);
+      }
+      head.classList.remove("hidden");
+    }
+
+    let chSaving = false;
+    function openChallenge() {
+      if (!contributor) {
+        try { sessionStorage.setItem("purgiWantChallenge", "1"); } catch (e) {}
+        showStart();
+        return;
+      }
+      renderAppBars();
+      setStatus($("chStatus"), "", "");
+      if (board && board.me) {
+        $("chNick").value = board.me.displayName || contributor.name || "";
+        $("chCourse").value = board.me.challengeCourse || "";
+        if (board.me.challengeCourse) $("chConfirm").checked = true;
+      } else if (!$("chNick").value) {
+        $("chNick").value = contributor.name || "";
+      }
+      show("challengeCard");
+      loadBoard(false);
+    }
+    $("challengeStrip").addEventListener("click", function () {
+      if (joined() || !challengeOpen()) { boardTab = "challenge"; openBoard(); } else openChallenge();
+    });
+    $("chJoinButton").addEventListener("click", function () {
+      const nick = $("chNick").value.trim(), course = $("chCourse").value;
+      if (!nick) { setStatus($("chStatus"), "bad", "Please type a nickname.", "براہِ کرم کوئی عرفی نام لکھیں۔"); $("chNick").focus(); return; }
+      if (!course) { setStatus($("chStatus"), "bad", "Please choose your course and semester.", "براہِ کرم اپنا کورس اور سمسٹر منتخب کریں۔"); $("chCourse").focus(); return; }
+      if (!$("chConfirm").checked) {
+        setStatus($("chStatus"), "bad", "Please confirm you are a student of the Department of Computer Science & IT.",
+          "براہِ کرم تصدیق کریں کہ آپ شعبۂ کمپیوٹر سائنس و آئی ٹی کے طالب علم ہیں۔");
+        return;
+      }
+      chSaving = true;
+      $("chJoinButton").disabled = true;
+      setStatus($("chStatus"), "info", "Joining…", "شامل کیا جا رہا ہے…");
+      sendBoard("joinchallenge", { displayName: nick, course: course });
+    });
+
     /* ---------- Leaderboard, streaks and badges ---------- */
 
     let board = null, boardFor = null, boardAt = 0, boardWait = null, boardTab = "week";
@@ -2591,10 +2744,16 @@
       f.elements.accessKey.value = contributor ? contributor.key : "";
       f.elements.displayName.value = (extra && extra.displayName) || "";
       f.elements.show.value = (extra && extra.show) || "";
+      f.elements.course.value = (extra && extra.course) || "";
       f.elements.clientRef.value = "board" + Date.now().toString(36);
       clearTimeout(boardWait);
       boardWait = setTimeout(function () {
         $("optinSave").disabled = false;
+        if (chSaving) {
+          chSaving = false; $("chJoinButton").disabled = false;
+          setStatus($("chStatus"), "bad", "Could not join: please check your internet and try again.",
+            "شامل نہیں ہو سکا: اپنا انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔");
+        }
         if (nickSaving) {
           nickSaving = false; $("nickSave").disabled = false;
           setStatus($("nickStatus"), "bad", "It could not be saved. Please check your internet and try again.",
@@ -2618,6 +2777,20 @@
       clearTimeout(boardWait);
       const wasSaving = $("optinSave").disabled;
       $("optinSave").disabled = false;
+      if (chSaving) {
+        chSaving = false;
+        $("chJoinButton").disabled = false;
+        if (reply.success && reply.board) {
+          board = reply.board; boardFor = board.me ? board.me.id : "public"; boardAt = Date.now(); localPts = 0;
+          if (contributor) markNickDecided(contributor.id);
+          boardTab = "challenge";
+          openBoard();
+          setStatus($("boardStatus"), "good", "You've joined the challenge ✓ Good luck!", "آپ مقابلے میں شامل ہو گئے ✓ کامیابی کی دعائیں!");
+        } else {
+          setStatus($("chStatus"), "bad", reply.message || biText("Could not join. Please try again.", "شامل نہیں ہو سکا۔ دوبارہ کوشش کریں۔"));
+        }
+        return;
+      }
       const wasNick = nickSaving;
       nickSaving = false;
       $("nickSave").disabled = false;
@@ -2751,6 +2924,7 @@
 
     function renderModeStats() {
       renderNickBox();
+      renderChallengeStrip();
       const strip = $("modeStats");
       if (!signedBoard()) { strip.classList.add("hidden"); return; }
       const m = board.me, line = streakLine(queuedFor(contributor.id));
@@ -2782,7 +2956,7 @@
     }
 
     function renderBoard() {
-      setStatus($("boardStatus"), "", "");
+      if (!$("boardStatus").classList.contains("good")) setStatus($("boardStatus"), "", "");
       $("boardBody").classList.remove("hidden");
       const signed = signedBoard();
       $("boardJoin").classList.toggle("hidden", signed);
@@ -2847,11 +3021,15 @@
       document.querySelectorAll("#boardTabs button").forEach(function (t) {
         t.setAttribute("aria-selected", t.dataset.tab === boardTab ? "true" : "false");
       });
+      renderChallengeHead(signed);
+      const isCh = boardTab === "challenge";
+      const target = (board.challenge && board.challenge.target) || 250;
       const ol = $("boardList"); ol.textContent = "";
       const entries = board.lists[boardTab] || [];
       if (!entries.length) {
         const li = document.createElement("li"); li.className = "board-gap";
-        setBi(li, "No recordings yet. Be the first!", "ابھی کوئی ریکارڈنگ نہیں۔ پہلے آپ بنیں!");
+        if (boardTab === "challenge") setBi(li, "No one has joined yet. Be the first!", "ابھی کوئی شامل نہیں ہوا۔ پہلے آپ بنیں!");
+        else setBi(li, "No recordings yet. Be the first!", "ابھی کوئی ریکارڈنگ نہیں۔ پہلے آپ بنیں!");
         ol.appendChild(li);
       }
       entries.forEach(function (e, i) {
@@ -2864,9 +3042,20 @@
         rank.textContent = e.rank === 1 ? "🥇" : e.rank === 2 ? "🥈" : e.rank === 3 ? "🥉" : String(e.rank);
         const who = document.createElement("span"); who.className = "who";
         const nm = document.createElement("b"); nm.textContent = nameOf(e);
+        who.appendChild(nm);
+        if (isCh && e.course) {
+          const co = document.createElement("span"); co.className = "course"; co.textContent = e.course;
+          who.appendChild(co);
+        }
         const tags = document.createElement("span"); tags.className = "tags"; tags.textContent = badgeTags(e.badges || {}, e.streak);
-        who.appendChild(nm); who.appendChild(tags);
-        const pts = document.createElement("span"); pts.className = "pts"; pts.textContent = e.pts + " ⭐";
+        who.appendChild(tags);
+        if (isCh) {
+          const mp = document.createElement("div"); mp.className = "mini-progress" + (e.pts >= target ? " full" : "");
+          const mf = document.createElement("span"); mf.style.width = Math.min(100, 100 * e.pts / target) + "%";
+          mp.appendChild(mf); who.appendChild(mp);
+        }
+        const pts = document.createElement("span"); pts.className = "pts";
+        pts.textContent = isCh ? e.pts + " / " + target : e.pts + " ⭐";
         li.appendChild(rank); li.appendChild(who); li.appendChild(pts);
         ol.appendChild(li);
       });
@@ -2952,6 +3141,7 @@
     window.addEventListener("hashchange", function () {
       if (pending) return;
       if (/^#leaderboard$/i.test(location.hash)) { openBoard(); return; }
+      if (/^#challenge$/i.test(location.hash)) { openChallenge(); return; }
       const linked = readPersonalLink();
       if (linked) openFromLink(linked);
     });
@@ -2961,6 +3151,10 @@
     else if (/^#leaderboard$/i.test(location.hash)) {
       if (people.length === 1) contributor = people[0];   // the only person on this device sees their own figures too
       openBoard();
+    }
+    else if (/^#challenge$/i.test(location.hash)) {
+      if (people.length === 1) contributor = people[0];
+      openChallenge();
     }
     else showStart();
   })();

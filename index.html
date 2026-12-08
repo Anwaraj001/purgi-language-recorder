@@ -77,6 +77,7 @@
     textarea.tibetan { font-size:20px; line-height:1.9; }
     input:focus, select:focus, textarea:focus { outline:3px solid var(--cue-glow); border-color:var(--cue); }
     input::placeholder, textarea::placeholder { color:#8a96a3; }
+    textarea.roman-box { min-height:0; height:auto; resize:vertical; }
     fieldset { border:0; padding:0; margin:0 0 16px; }
     .radio-row { display:flex; gap:26px; align-items:center; flex-wrap:wrap; }
     .radio-row label, .checkline { display:flex; align-items:flex-start; gap:10px; font-weight:400; }
@@ -166,6 +167,26 @@
     .skip-link .en { text-align:left; }
     .skip-link .ur { text-align:left; line-height:1.9; font-size:15px; }
     .skip-row .small .ur { line-height:1.9; }
+    .prompt-again { margin-top:10px; padding:8px 12px; border-radius:10px; background:#e6f3ec; color:var(--good); font-weight:600; font-size:15px; }
+    .prompt-again .ur { line-height:2; }
+    /* ---------- Floating points ---------- */
+    .float-pt {
+      position:fixed; z-index:9999; pointer-events:none; font:700 22px Arial,sans-serif; color:var(--cue-deep);
+      text-shadow:0 1px 0 #fff, 0 0 8px rgba(255,255,255,.9); white-space:nowrap;
+      animation:floatUp 1.7s ease-out forwards;
+    }
+    .float-pt.bonus { color:#c0392b; font-size:20px; }
+    .float-pt.streak { color:var(--good); font-size:21px; }
+    .float-pt.spark { font-size:20px; animation-duration:1.4s; }
+    @keyframes floatUp {
+      0% { opacity:0; transform:translate(0, 0) scale(.6); }
+      12% { opacity:1; transform:translate(calc(var(--dx) * .2), -20px) scale(1.1); }
+      100% { opacity:0; transform:translate(var(--dx), var(--rise)) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .float-pt { animation:fadeOnly 1.4s ease-out forwards; }
+      @keyframes fadeOnly { 0% { opacity:0; } 15% { opacity:1; } 100% { opacity:0; } }
+    }
 
     /* ---------- Leaderboard, streaks, badges ---------- */
     .stats-strip {
@@ -553,8 +574,8 @@
       <details class="rules">
         <summary><span class="inline-bi"><span class="en">ⓘ Rules: how points, streaks and badges work</span><span class="ur" lang="ur">قواعد: پوائنٹس، سلسلے اور اعزازات کیسے ملتے ہیں</span></span></summary>
         <ul>
-          <li><span class="en">Points: word or number 1 · sentence 2 · +1 if also written in Urdu script · +1 if in Tibetan script · +1 for your own word or sentence · +2 more for a unique word or phrase of your area · creative piece 5, plus 1 for every minute of recitation.</span>
-              <span class="ur" lang="ur">پوائنٹس: لفظ یا عدد 1 · جملہ 2 · اردو رسم الخط میں بھی لکھنے پر +1 · تبتی رسم الخط میں +1 · اپنے لفظ یا جملے پر +1 · اپنے علاقے کے منفرد لفظ یا محاورے پر مزید +2 · تخلیقی تحریر 5، اور پڑھ کر سنانے کے ہر منٹ کا 1۔</span></li>
+          <li><span class="en">Points: word or number 1 · sentence 2 · +1 if also written in Urdu script · +1 if in Tibetan script · +1 if in Hindi (Devanagari) script · +1 for your own word or sentence · +2 more for a unique word or phrase of your area · creative piece 5, plus 1 for every minute of recitation.</span>
+              <span class="ur" lang="ur">پوائنٹس: لفظ یا عدد 1 · جملہ 2 · اردو رسم الخط میں بھی لکھنے پر +1 · تبتی رسم الخط میں +1 · ہندی (دیوناگری) رسم الخط میں +1 · اپنے لفظ یا جملے پر +1 · اپنے علاقے کے منفرد لفظ یا محاورے پر مزید +2 · تخلیقی تحریر 5، اور پڑھ کر سنانے کے ہر منٹ کا 1۔</span></li>
           <li><span class="en">🔥 Streak: record at least 5 a day. Miss a day and it starts again.</span>
               <span class="ur" lang="ur">🔥 سلسلہ: روزانہ کم از کم 5 ریکارڈ کریں۔ ایک دن چھوٹ گیا تو سلسلہ دوبارہ شروع ہوگا۔</span></li>
           <li><span class="en">⭐ Streak bonus: after your first 5 of the day, every 3rd word or sentence earns +1 extra, and every 3rd creative piece earns +5 extra. With a streak of 7 days or more, the bonus is doubled. Up to +20 bonus a day.</span>
@@ -636,9 +657,10 @@
           <div class="prompt-en" id="promptEn" lang="en"></div>
           <div class="prompt-ur" id="promptUr" lang="ur"></div>
           <div class="prompt-note" id="promptNote"></div>
-          <div class="prompt-cue"><span class="en">↓ Say this in Purgi, then type it and record it below.</span><span class="ur" lang="ur">↓ اسے پرگی میں کہیے، پھر نیچے لکھیں اور ریکارڈ کریں۔</span>
-            <small><span class="en">Say it the way you naturally would.</span><span class="ur" lang="ur">جیسے آپ عام طور پر بولتے ہیں۔</span></small></div>
+          <div class="prompt-cue"><span class="en">↓ Say this in Purgi, then type it and record it below.</span><span class="ur" lang="ur">↓ اسے پرگی میں کہیے، پھر نیچے لکھیں اور ریکارڈ کریں۔</span></div>
+          <div class="prompt-again hidden" id="promptAgain"><span class="en">✓ Already recorded, you can record it again.</span><span class="ur" lang="ur">✓ پہلے ریکارڈ ہو چکا ہے، آپ اسے دوبارہ ریکارڈ کر سکتے ہیں۔</span></div>
           <div class="skip-row">
+            <button id="prevButton" type="button" class="skip-link hidden"><span class="en">← Previous word</span><span class="ur" lang="ur">پچھلا لفظ</span></button>
             <button id="skipButton" type="button" class="skip-link"><span class="en">Don't know it? Skip to the next →</span><span class="ur" lang="ur">معلوم نہیں؟ اگلے پر جائیں</span></button>
           </div>
         </div>
@@ -665,8 +687,7 @@
         <span class="step-num" aria-hidden="true"></span>
         <h3 id="romanHeading"><span class="en">Type it in Purgi (in English letters) <span class="required">*</span></span><span class="ur" lang="ur">پرگی میں لکھیں (انگریزی حروف میں) <span class="required">*</span></span></h3>
         <div class="field">
-          <span class="hint"><span class="en">Write it the way it sounds</span><span class="ur" lang="ur">جیسے بولا جاتا ہے ویسے لکھیں</span></span>
-          <input id="roman" name="roman" maxlength="500" autocomplete="off" aria-labelledby="romanHeading" placeholder="✏️ Type here · یہاں لکھیں">
+          <textarea id="roman" name="roman" class="roman-box" rows="2" maxlength="500" autocomplete="off" aria-labelledby="romanHeading" placeholder="✏️ Write it the way it sounds · جیسے بولا جاتا ہے ویسے لکھیں"></textarea>
         </div>
         <div class="field">
           <label for="persoArabic"><span class="en">In Urdu script (optional)</span><span class="ur" lang="ur">اردو رسم الخط میں (اختیاری)</span></label>
@@ -677,6 +698,13 @@
           <div class="field">
             <label for="tibetan"><span class="en">Tibetan script (<span class="tibetan" lang="bo">བོད་ཡིག</span>)</span><span class="ur" lang="ur">تبتی رسم الخط</span></label>
             <textarea id="tibetan" name="tibetan" class="tibetan" lang="bo" maxlength="500"></textarea>
+          </div>
+        </details>
+        <details class="more-scripts">
+          <summary><span class="en">+ Click here to also write it in Hindi (Devanagari) script (optional)</span><span class="ur" lang="ur">ہندی (دیوناگری) رسم الخط میں بھی لکھنے کے لیے یہاں کلک کریں (اختیاری)</span></summary>
+          <div class="field">
+            <label for="devanagari"><span class="en">Hindi (Devanagari) script (<span lang="hi">देवनागरी</span>)</span><span class="ur" lang="ur">ہندی (دیوناگری) رسم الخط</span></label>
+            <textarea id="devanagari" name="devanagari" lang="hi" maxlength="500"></textarea>
           </div>
         </details>
         </div>
@@ -895,6 +923,13 @@
             <textarea id="crTextTibetan" name="textTibetan" class="tibetan" lang="bo" maxlength="45000"></textarea>
           </div>
         </details>
+        <details class="more-scripts">
+          <summary><span class="en">+ Click here to also write it in Hindi (Devanagari) script (optional)</span><span class="ur" lang="ur">ہندی (دیوناگری) رسم الخط میں بھی لکھنے کے لیے یہاں کلک کریں (اختیاری)</span></summary>
+          <div class="field">
+            <label for="crTextDevanagari"><span class="en">Text in Hindi (Devanagari) script</span><span class="ur" lang="ur">متن، ہندی (دیوناگری) رسم الخط میں</span></label>
+            <textarea id="crTextDevanagari" name="textDevanagari" lang="hi" maxlength="45000"></textarea>
+          </div>
+        </details>
         <div class="field">
           <label for="crSummary"><span class="en">Short summary or translation in English or Urdu (optional)</span><span class="ur" lang="ur">انگریزی یا اردو میں مختصر خلاصہ یا ترجمہ (اختیاری)</span></label>
           <textarea id="crSummary" name="summary" dir="auto" maxlength="45000"></textarea>
@@ -967,6 +1002,7 @@
     <input type="hidden" name="contributorId"><input type="hidden" name="accessKey">
     <input type="hidden" name="promptId"><input type="hidden" name="roman">
     <input type="hidden" name="persoArabic"><input type="hidden" name="tibetan">
+    <input type="hidden" name="devanagari"><input type="hidden" name="retake">
     <input type="hidden" name="hasAudio" value="yes"><input type="hidden" name="audio">
     <input type="hidden" name="mimeType"><input type="hidden" name="durationSeconds">
     <input type="hidden" name="formElapsedMs"><input type="hidden" name="clientRef">
@@ -1413,7 +1449,14 @@
     /* ---------- Translate & record: topics and prompts ---------- */
 
     // Loaded once per person per visit; "done" grows as prompts are recorded.
-    const promptState = { forId: null, domains: [], byDomain: {}, done: new Set(), skipped: new Set(), domain: null, current: null };
+    const promptState = { forId: null, domains: [], byDomain: {}, done: new Set(), skipped: new Set(), domain: null, current: null,
+                          history: [], ahead: [] };   // words already shown in this sitting, and ones to return to
+    const HISTORY_MAX = 20;
+    function rememberCurrent() {
+      if (!promptState.current) return;
+      promptState.history.push(promptState.current);
+      if (promptState.history.length > HISTORY_MAX) promptState.history.shift();
+    }
 
     function showDomainCardLoading() {
       renderAppBars();
@@ -1548,6 +1591,7 @@
 
     function startDomain(code) {
       promptState.domain = code;
+      promptState.current = null; promptState.history = []; promptState.ahead = [];
       nextPrompt();
     }
 
@@ -1558,6 +1602,8 @@
     function nextPrompt() {
       const code = promptState.domain;
       const all = promptsIn(code);
+      // Coming forward again after "← Previous": go back to where they were.
+      if (promptState.ahead.length) { showPrompt(promptState.ahead.pop()); return; }
       const remaining = all.filter(function (p) { return !promptState.done.has(p.id) && !promptState.skipped.has(p.id); });
       if (!remaining.length) { showTopicDone(); return; }
       if (code === MIXED) {
@@ -1569,9 +1615,17 @@
       } else {
         promptState.current = pickPrompt(remaining);
       }
-      const p = promptState.current;
+      showPrompt(promptState.current);
+    }
+
+    function showPrompt(p) {
+      const code = promptState.domain;
+      const all = promptsIn(code);
+      promptState.current = p;
       const d = domainInfo(code === MIXED ? p.d : code);
       const done = all.filter(function (x) { return promptState.done.has(x.id); }).length;
+      $("promptAgain").classList.toggle("hidden", !promptState.done.has(p.id));
+      $("prevButton").classList.toggle("hidden", !promptState.history.length);
       $("promptTopic").textContent = (code === MIXED ? "🎲 Mixed · ملا جلا — " : "") + d.en + " · " + d.ur;
       $("promptProgress").textContent = done + " / " + all.length + " ✓";
       $("promptEn").textContent = p.en;
@@ -1608,8 +1662,17 @@
 
     $("skipButton").addEventListener("click", function () {
       if (pending || !promptState.current) return;
-      promptState.skipped.add(promptState.current.id);
+      if (!promptState.done.has(promptState.current.id)) promptState.skipped.add(promptState.current.id);
+      rememberCurrent();
       nextPrompt();
+    });
+    $("prevButton").addEventListener("click", function () {
+      if (pending || !promptState.history.length) return;
+      if (promptState.current) promptState.ahead.push(promptState.current);
+      const prev = promptState.history.pop();
+      promptState.skipped.delete(prev.id);
+      clearRecording();
+      showPrompt(prev);
     });
 
     /* ---------- Audio recorder ---------- */
@@ -1917,6 +1980,8 @@
       f.roman.value = item.roman;
       f.persoArabic.value = item.persoArabic;
       f.tibetan.value = item.tibetan;
+      f.devanagari.value = item.devanagari || "";
+      f.retake.value = item.retake ? "yes" : "";
       f.audio.value = item.audio;
       f.mimeType.value = item.mime;
       f.durationSeconds.value = String(item.seconds);
@@ -1971,13 +2036,13 @@
                     hint: ["Type the Purgi first ↑", "پہلے پرگی لکھیں"] },
       conMeaning: { done: function () {
                       if (conMode === "unique") return hasText("english") || hasText("urduHindi");
-                      return hasText("english") || hasText("urduHindi") || hasText("persoArabic") || hasText("tibetan"); },
+                      return hasText("english") || hasText("urduHindi") || hasText("persoArabic") || hasText("tibetan") || hasText("devanagari"); },
                     hint: ["Give the meaning first ↑", "پہلے مطلب لکھیں"] },
       conRegion:  { done: function () { return hasText("region") && ($("region").value !== "Other" || hasText("regionOther")); },
                     hint: ["Choose the area first ↑", "پہلے علاقہ منتخب کریں"] },
       crBefore:   { done: function () { const f = $("creativeForm"); return !!(f.querySelector("input[name=authorship]:checked") && f.querySelector("input[name=publication]:checked")); },
                     hint: ["Answer the two questions first ↑", "پہلے دونوں سوالوں کا جواب دیں"] },
-      crPiece:    { done: function () { return hasText("genre") && hasText("crTitle") && (hasText("crTextUrdu") || hasText("crTextRoman") || hasText("crTextTibetan")); },
+      crPiece:    { done: function () { return hasText("genre") && hasText("crTitle") && (hasText("crTextUrdu") || hasText("crTextRoman") || hasText("crTextTibetan") || hasText("crTextDevanagari")); },
                     hint: ["Fill in your piece first ↑", "پہلے اپنی تحریر لکھیں"] },
       record:     { done: function () { return !!recording; },
                     hint: ["Record it first ↑", "پہلے ریکارڈ کریں"] }
@@ -2103,7 +2168,7 @@
         $(val("region") === "Other" ? "regionOther" : "region").focus();
         return;
       }
-      if (conMode === "own" && !val("english") && !val("urduHindi") && !val("tibetan") && !val("persoArabic")) {
+      if (conMode === "own" && !val("english") && !val("urduHindi") && !val("tibetan") && !val("persoArabic") && !val("devanagari")) {
         setStatus(conStatus, "bad", "Please give a meaning, or write the entry in Urdu or Tibetan script.",
           "براہِ کرم مطلب لکھیں، یا اندراج اردو یا تبتی رسم الخط میں لکھیں۔");
         return;
@@ -2128,15 +2193,19 @@
             "ریکارڈنگ تیار نہیں ہو سکی۔ براہِ کرم دوبارہ ریکارڈ کریں۔");
           return;
         }
+        const retake = promptState.done.has(p.id);
+        floatPoints(conButton, retake ? null : entryPoints(p.t, val("roman"), val("persoArabic"), val("tibetan"), val("devanagari"), false, false), true);
         enqueueUpload({
           ref: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
           contributorId: contributor.id, accessKey: contributor.key, promptId: p.id, label: p.en,
           roman: val("roman"), persoArabic: val("persoArabic"), tibetan: val("tibetan"),
+          devanagari: val("devanagari"), retake: retake,
           audio: audio, mime: recording.mime, seconds: recording.seconds,
           elapsed: Math.max(Date.now() - conOpenedAt, 3000), tries: 0
         });
         promptState.done.add(p.id);
-        p.c = (Number(p.c) || 0) + 1;
+        if (!retake) p.c = (Number(p.c) || 0) + 1;
+        rememberCurrent();
         nextPrompt();
         const sl = streakLine(queuedFor(contributor.id));
         setStatus($("savedBanner"), "good", "Sent ✓ It is being saved in the background. Here is the next one." + (sl ? "  " + sl[0] : ""),
@@ -2167,6 +2236,8 @@
       $("audioMime").value = recording.mime;
       $("audioDuration").value = String(recording.seconds);
       $("conElapsedMs").value = String(Math.max(Date.now() - conOpenedAt, 3000));
+      floatPoints(conButton, entryPoints("", val("roman"), val("persoArabic"), val("tibetan"), val("devanagari"),
+        true, conMode === "unique"), false);
 
       startPending("contribute", UPLOAD_TIMEOUT_MS, function () {
         stopUploadWatch();
@@ -2288,12 +2359,13 @@
       }
       if (!$("genre").value) return bad("Please choose the type of writing.", "براہِ کرم تحریر کی قسم منتخب کریں۔");
       if (!$("crTitle").value.trim()) return bad("Please give your piece a title.", "براہِ کرم اپنی تحریر کا عنوان لکھیں۔");
-      if (!$("crTextUrdu").value.trim() && !$("crTextRoman").value.trim() && !$("crTextTibetan").value.trim()) {
+      if (!$("crTextUrdu").value.trim() && !$("crTextRoman").value.trim() && !$("crTextTibetan").value.trim() && !$("crTextDevanagari").value.trim()) {
         return bad("Please write the text of your piece in at least one script.", "براہِ کرم اپنی تحریر کا متن کم از کم ایک رسم الخط میں لکھیں۔");
       }
       if (mediaRecorder) return bad("Please stop the recording before submitting.", "جمع کرنے سے پہلے ریکارڈنگ روکیں۔");
       if (!recording) return bad("Please record yourself reciting the piece.", "براہِ کرم اپنی تحریر پڑھ کر ریکارڈ کریں۔");
 
+      floatPoints(crButton, { base: 5 + Math.floor((recording.seconds || 0) / 60), creative: true }, false);
       crButton.disabled = true;
       setBi(crButton, "Uploading…", "اپلوڈ ہو رہا ہے…");
       $("crContributorId").value = contributor.id;
@@ -2333,6 +2405,63 @@
       } else {
         setStatus(crStatus, "bad", result.message ||
           biText("Your piece could not be saved. Please try again.", "آپ کی تحریر محفوظ نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔"));
+      }
+    }
+
+    /* ---------- Floating points, like reactions in a video call ---------- */
+
+    // Same rules as the leaderboard (Leaderboard.gs), so the number shown matches.
+    function entryPoints(type, roman, urdu, tibetan, deva, own, unique) {
+      let kind = String(type || "").toLowerCase();
+      if (!kind) kind = String(roman || "").trim().split(/\s+/).length >= 3 ? "sentence" : "word";
+      let pts = kind === "sentence" ? 2 : 1;
+      if (urdu) pts++;
+      if (tibetan) pts++;
+      if (deva) pts++;
+      if (own) pts++;
+      if (unique) pts += 2;
+      return { base: pts, creative: false };
+    }
+
+    function bubble(x, y, text, cls, delay, dx, rise) {
+      setTimeout(function () {
+        const b = document.createElement("div");
+        b.className = "float-pt" + (cls ? " " + cls : "");
+        b.textContent = text;
+        b.style.left = x + "px"; b.style.top = y + "px";
+        b.style.setProperty("--dx", dx + "px");
+        b.style.setProperty("--rise", rise + "px");
+        b.setAttribute("aria-hidden", "true");
+        document.body.appendChild(b);
+        setTimeout(function () { b.remove(); }, 2000);
+      }, delay);
+    }
+
+    // info: { base, creative } or null for a retake. viaQueue: the recording joins the background queue.
+    function floatPoints(anchor, info, viaQueue) {
+      const r = anchor.getBoundingClientRect();
+      const x = Math.max(10, Math.min(window.innerWidth - 120, r.left + r.width / 2 - 30));
+      const y = Math.max(60, r.top - 6);
+      const rise = -Math.min(260, Math.max(140, y - 30));
+      if (!info) { bubble(x, y, "✓", "streak", 0, 0, rise); return; }
+      bubble(x, y, "+" + info.base + " ⭐", "", 0, 0, rise);
+      ["✨", "⭐", "✨"].forEach(function (sp, i) {
+        bubble(x + (i - 1) * 34, y + 8, sp, "spark", 120 + i * 140, (i - 1) * 28 + (Math.random() * 16 - 8), rise * 0.8);
+      });
+      // Streak and bonus, worked out from today's figures (when the leaderboard is loaded).
+      if (!signedBoard()) return;
+      const before = viaQueue ? queuedFor(contributor.id) - 0 : queuedFor(contributor.id);
+      const t = todayState(before);
+      const r2 = board.rules || {};
+      const nth = t.count + 1;                       // this recording's place in today's count
+      if (nth === t.min) bubble(x - 20, y - 10, "🔥 Streak!", "streak", 450, -18, rise);
+      if (nth > t.min && !t.capped) {
+        if (info.creative) {
+          const c = (board.me.todayAfterCreative || 0) + 1;
+          if (c % (r2.every || 3) === 0) bubble(x + 10, y - 10, "+" + t.creativeUnit + " bonus 🔥", "bonus", 450, 22, rise);
+        } else if (t.next === 1) {
+          bubble(x + 10, y - 10, "+" + Math.min(t.unit, t.cap - t.bonus) + " bonus 🔥", "bonus", 450, 22, rise);
+        }
       }
     }
 

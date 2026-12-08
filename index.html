@@ -1223,7 +1223,7 @@
     // A personal link (#c=…&k=…) adds that person to this device, then is removed from the address bar.
     function readPersonalLink() {
       if (!location.hash || location.hash.length < 5) return null;
-      if (/^#(leaderboard|challenge)$/i.test(location.hash)) return null;   // public leaderboard / challenge address
+      if (/^#(leaderboard|uolleaderboard|challenge)$/i.test(location.hash)) return null;   // public leaderboard / challenge addresses
       const parsed = parseLink(location.hash);
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
       return parsed ? addFromLink(parsed) : null;
@@ -3141,6 +3141,7 @@
     window.addEventListener("hashchange", function () {
       if (pending) return;
       if (/^#leaderboard$/i.test(location.hash)) { openBoard(); return; }
+      if (/^#uolleaderboard$/i.test(location.hash)) { boardTab = "challenge"; openBoard(); return; }
       if (/^#challenge$/i.test(location.hash)) { openChallenge(); return; }
       const linked = readPersonalLink();
       if (linked) openFromLink(linked);
@@ -3155,6 +3156,11 @@
     else if (/^#challenge$/i.test(location.hash)) {
       if (people.length === 1) contributor = people[0];
       openChallenge();
+    }
+    else if (/^#uolleaderboard$/i.test(location.hash)) {   // the UoL Challenge standings
+      if (people.length === 1) contributor = people[0];
+      boardTab = "challenge";
+      openBoard();
     }
     else showStart();
   })();

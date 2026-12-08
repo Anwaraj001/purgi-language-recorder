@@ -185,7 +185,34 @@
       70% { opacity:1; }
       100% { opacity:0; transform:translate(var(--dx), var(--rise)) scale(1); }
     }
+    /* Special occasions: rise, pause, then burst into golden flakes */
+    .float-pt.burst { animation:riseHold 1.9s cubic-bezier(.2,.7,.3,1) forwards; }
+    @keyframes riseHold {
+      0% { opacity:0; transform:translate(0, 0) scale(.4); }
+      12% { opacity:1; transform:translate(calc(var(--dx) * .15), -30px) scale(1.3); }
+      22% { opacity:1; transform:translate(calc(var(--dx) * .3), -60px) scale(1); }
+      58% { opacity:1; transform:translate(var(--dx), var(--rise)) scale(1); }
+      88% { opacity:1; transform:translate(var(--dx), var(--rise)) scale(1.08); }
+      100% { opacity:0; transform:translate(var(--dx), var(--rise)) scale(1.5); }
+    }
+    .flake {
+      position:fixed; z-index:9999; pointer-events:none; line-height:1;
+      animation:flakeOut var(--dur, 1.5s) cubic-bezier(.15,.8,.35,1) forwards;
+    }
+    @keyframes flakeOut {
+      0% { opacity:1; transform:translate(0, 0) rotate(0deg) scale(.6); }
+      45% { opacity:1; transform:translate(var(--fx), var(--fy)) rotate(calc(var(--rot) * .5)) scale(1); }
+      100% { opacity:0; transform:translate(calc(var(--fx) * 1.1), calc(var(--fy) + var(--fall))) rotate(var(--rot)) scale(.8); }
+    }
+    .celebrate-line {
+      margin:0 0 14px; padding:10px 14px; border-radius:12px; text-align:center; font-weight:700; font-size:17px;
+      color:#7a4a00; background:linear-gradient(135deg, #fff4cf, #ffe39a); border:2px solid #f0c24b;
+      box-shadow:0 3px 10px rgba(240,194,75,.35);
+    }
+    .celebrate-line .en, .celebrate-line .ur { text-align:center; }
+    .celebrate-line .ur { line-height:2; font-size:17px; }
     @media (prefers-reduced-motion: reduce) {
+      .float-pt.burst, .flake { animation:fadeOnly 2s ease-out forwards; }
       .float-pt { animation:fadeOnly 2.4s ease-out forwards; }
       @keyframes fadeOnly { 0% { opacity:0; } 15% { opacity:1; } 100% { opacity:0; } }
     }
@@ -634,6 +661,7 @@
     <section class="card hidden" id="contributionCard">
       <div class="appbar"></div>
       <div id="savedBanner" class="status" role="status" aria-live="polite"></div>
+      <div class="celebrate-line hidden" aria-live="polite"></div>
       <div class="topnav">
         <button type="button" class="link" id="contributionBackButton"></button>
       </div>
@@ -818,6 +846,7 @@
 
     <!-- ============ OWN-TEXT CONTRIBUTION SAVED ============ -->
     <section class="card hidden" id="savedCard">
+      <div class="celebrate-line hidden" aria-live="polite"></div>
       <h2><span class="en">Thank you, your contribution was saved</span><span class="ur" lang="ur">شکریہ، آپ کا حصہ محفوظ ہو گیا</span></h2>
       <p><span class="inline-bi"><span class="en">Contribution ID</span><span class="ur" lang="ur">شراکت آئی ڈی</span></span>: <strong id="savedId"></strong></p>
       <div class="button-row" style="margin-top:18px">
@@ -959,6 +988,7 @@
 
     <!-- ============ CREATIVE WORK SAVED ============ -->
     <section class="card hidden" id="creativeSavedCard">
+      <div class="celebrate-line hidden" aria-live="polite"></div>
       <h2><span class="en">Thank you, your piece was saved</span><span class="ur" lang="ur">شکریہ، آپ کی تحریر محفوظ ہو گئی</span></h2>
       <p><span class="inline-bi"><span class="en">Work ID</span><span class="ur" lang="ur">تحریر آئی ڈی</span></span>: <strong id="creativeSavedId"></strong></p>
       <div class="button-row" style="margin-top:18px">
@@ -2209,9 +2239,7 @@
         if (!retake) p.c = (Number(p.c) || 0) + 1;
         rememberCurrent();
         nextPrompt();
-        const sl = streakLine(queuedFor(contributor.id));
-        setStatus($("savedBanner"), "good", "Sent ✓ It is being saved in the background. Here is the next one." + (sl ? "  " + sl[0] : ""),
-          "بھیج دیا گیا ✓ پس منظر میں محفوظ ہو رہا ہے۔ یہ اگلا ہے۔" + (sl ? "  " + sl[1] : ""));
+        setStatus($("savedBanner"), "good", "Sent ✓ Saving in the background.", "بھیج دیا گیا ✓ پس منظر میں محفوظ ہو رہا ہے۔");
         if (!$("savedBanner").closest(".hidden")) $("savedBanner").scrollIntoView({ block: "start" });
         return;
       }
@@ -2425,45 +2453,129 @@
       return { base: pts, creative: false };
     }
 
-    function bubble(x, y, text, cls, delay, dx, rise) {
+    // A floating bubble. burst: { colours, count, spread } makes it pause near the top and burst into flakes.
+    function bubble(x, y, text, cls, delay, dx, rise, burst) {
       setTimeout(function () {
         const b = document.createElement("div");
-        b.className = "float-pt" + (cls ? " " + cls : "");
+        b.className = "float-pt" + (cls ? " " + cls : "") + (burst ? " burst" : "");
         b.textContent = text;
         b.style.left = x + "px"; b.style.top = y + "px";
         b.style.setProperty("--dx", dx + "px");
         b.style.setProperty("--rise", rise + "px");
         b.setAttribute("aria-hidden", "true");
         document.body.appendChild(b);
-        setTimeout(function () { b.remove(); }, 3200);
+        if (!burst) { setTimeout(function () { b.remove(); }, 3200); return; }
+        // Burst at the moment the bubble pops (88% of its 1.9 s animation).
+        setTimeout(function () {
+          const r = b.getBoundingClientRect();
+          flakes(r.left + r.width / 2, r.top + r.height / 2, burst);
+        }, 1650);
+        setTimeout(function () { b.remove(); }, 2000);
       }, delay);
+    }
+
+    function flakes(cx, cy, opt) {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const count = reduce ? 6 : opt.count;
+      const shapes = ["★", "✦", "●", "✶", "◆"];
+      for (let i = 0; i < count; i++) {
+        const f = document.createElement("span");
+        f.className = "flake";
+        f.setAttribute("aria-hidden", "true");
+        f.textContent = shapes[i % shapes.length];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+        const dist = opt.spread * (0.55 + Math.random() * 0.6);
+        f.style.left = cx + "px"; f.style.top = cy + "px";
+        f.style.color = opt.colours[i % opt.colours.length];
+        f.style.fontSize = (12 + Math.random() * 14) + "px";
+        f.style.setProperty("--fx", (Math.cos(angle) * dist).toFixed(0) + "px");
+        f.style.setProperty("--fy", (Math.sin(angle) * dist).toFixed(0) + "px");
+        f.style.setProperty("--fall", (40 + Math.random() * 70).toFixed(0) + "px");
+        f.style.setProperty("--rot", (Math.random() * 540 - 270).toFixed(0) + "deg");
+        f.style.setProperty("--dur", (1.2 + Math.random() * 0.6).toFixed(2) + "s");
+        document.body.appendChild(f);
+        setTimeout(function () { f.remove(); }, 2000);
+      }
+    }
+
+    const GOLD = ["#f5c542", "#e8a317", "#ffd86b", "#d4a017", "#fff0a8"];
+    const GOLD_ORANGE = ["#f5c542", "#e8811a", "#ffd86b", "#e05d1a", "#ffb347"];
+
+    // Points sent since the leaderboard was last loaded, for the "points today" line.
+    let localPts = 0;
+
+    // The line that stays after a special occasion, until the next submission.
+    function celebrate(en, ur) {
+      document.querySelectorAll(".celebrate-line").forEach(function (el) {
+        if (!en) { el.classList.add("hidden"); el.textContent = ""; return; }
+        setBi(el, en, ur);
+        el.classList.remove("hidden");
+      });
     }
 
     // info: { base, creative } or null for a retake. viaQueue: the recording joins the background queue.
     function floatPoints(anchor, info, viaQueue) {
+      celebrate("");                                   // last time's line goes away
       const r = anchor.getBoundingClientRect();
       const x = Math.max(10, Math.min(window.innerWidth - 200, r.left + r.width / 2 - 50));
-      const y = Math.max(120, Math.min(window.innerHeight - 80, r.top - 10));
+      const y = Math.max(160, Math.min(window.innerHeight - 80, r.top - 10));
       const rise = -Math.min(360, Math.max(200, y - 20));
+      const holdRise = -Math.min(240, Math.max(140, y - 140));   // where special bubbles pause and burst
       if (!info) { bubble(x, y, "✓", "streak", 0, 0, rise); return; }
-      bubble(x, y, "+" + info.base + " ⭐", "", 0, 0, rise);
-      ["✨", "⭐", "✨"].forEach(function (sp, i) {
-        bubble(x + 20 + (i - 1) * 60, y + 14, sp, "spark", 150 + i * 180, (i - 1) * 45 + (Math.random() * 20 - 10), rise * 0.85);
-      });
-      // Streak and bonus, worked out from today's figures (when the leaderboard is loaded).
-      if (!signedBoard()) return;
-      const before = viaQueue ? queuedFor(contributor.id) - 0 : queuedFor(contributor.id);
-      const t = todayState(before);
-      const r2 = board.rules || {};
-      const nth = t.count + 1;                       // this recording's place in today's count
-      if (nth === t.min) bubble(x - 30, y - 10, "🔥 Streak!", "streak", 600, -24, rise);
-      if (nth > t.min && !t.capped) {
-        if (info.creative) {
-          const c = (board.me.todayAfterCreative || 0) + 1;
-          if (c % (r2.every || 3) === 0) bubble(x - 10, y - 10, "+" + t.creativeUnit + " bonus 🔥", "bonus", 600, 26, rise);
-        } else if (t.next === 1) {
-          bubble(x - 10, y - 10, "+" + Math.min(t.unit, t.cap - t.bonus) + " bonus 🔥", "bonus", 600, 26, rise);
+
+      // What is special about this one? (Worked out from today's figures, when the leaderboard is loaded.)
+      let streakNow = false, bonus = 0;
+      if (signedBoard()) {
+        const t = todayState(queuedFor(contributor.id));
+        const r2 = board.rules || {};
+        const nth = t.count + 1;                     // this recording's place in today's count
+        streakNow = nth === t.min;
+        if (nth > t.min && !t.capped) {
+          if (info.creative) {
+            const c = (board.me.todayAfterCreative || 0) + 1;
+            if (c % (r2.every || 3) === 0) bonus = Math.min(t.creativeUnit, t.cap - t.bonus);
+          } else if (t.next === 1) {
+            bonus = Math.min(t.unit, t.cap - t.bonus);
+          }
         }
+      }
+      localPts += info.base + bonus;
+      const special = info.creative || streakNow || bonus > 0;
+
+      if (!special) {
+        // An ordinary recording: the points float up and fade.
+        bubble(x, y, "+" + info.base + " ⭐", "", 0, 0, rise);
+        ["✨", "⭐", "✨"].forEach(function (sp, i) {
+          bubble(x + 20 + (i - 1) * 60, y + 14, sp, "spark", 150 + i * 180, (i - 1) * 45 + (Math.random() * 20 - 10), rise * 0.85);
+        });
+        return;
+      }
+
+      // A special occasion: rise, pause, burst into golden flakes; then a line that stays.
+      bubble(x, y, "+" + info.base + " ⭐", "", 0, 0, holdRise,
+        { colours: GOLD, count: info.creative ? 26 : 16, spread: info.creative ? 150 : 110 });
+      if (streakNow) {
+        bubble(x - 30, y + 40, "🔥 Streak!", "streak", 500, -24, holdRise + 60,
+          { colours: GOLD_ORANGE, count: 22, spread: 130 });
+      }
+      if (bonus > 0) {
+        bubble(x - 10, y + 40, "+" + bonus + " bonus 🔥", "bonus", 500, 26, holdRise + 60,
+          { colours: GOLD, count: 24, spread: 140 });
+      }
+      const today = (signedBoard() ? board.me.today : 0) + localPts;
+      const totalEn = signedBoard() ? " · ⭐ " + today + " points today" : "";
+      const totalUr = signedBoard() ? " · ⭐ آج " + today + " پوائنٹس" : "";
+      if (info.creative) {
+        celebrate("🎉 Creative piece: +" + (info.base + bonus) + " points" + totalEn,
+                  "🎉 تخلیقی تحریر: +" + (info.base + bonus) + " پوائنٹس" + totalUr);
+      } else if (streakNow && bonus > 0) {
+        celebrate("🔥 Streak kept and +" + bonus + " bonus!" + totalEn, "🔥 سلسلہ برقرار اور +" + bonus + " بونس!" + totalUr);
+      } else if (streakNow) {
+        celebrate("🔥 Streak kept! Every 3 more now earn bonus points." + totalEn,
+                  "🔥 سلسلہ برقرار! اب ہر 3 مزید پر بونس پوائنٹس۔" + totalUr);
+      } else {
+        celebrate("🎉 +" + bonus + " bonus point" + (bonus > 1 ? "s" : "") + "!" + totalEn,
+                  "🎉 +" + bonus + " بونس پوائنٹ!" + totalUr);
       }
     }
 
@@ -2526,6 +2638,7 @@
         return;
       }
       board = reply.board; boardFor = board.me ? board.me.id : "public"; boardAt = Date.now();
+      localPts = 0;
       renderModeStats();
       if (!$("boardCard").classList.contains("hidden")) renderBoard();
       if (wasSaving) setStatus($("optinStatus"), "good", "Saved ✓", "محفوظ ہو گیا ✓");

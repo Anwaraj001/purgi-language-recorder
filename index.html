@@ -615,8 +615,8 @@
     <section class="card hidden" id="challengeCard">
       <div class="appbar"></div>
       <h2><span class="en">🎓 Purgi Challenge for UoL Students</span><span class="ur" lang="ur">یو او ایل طلبہ کے لیے پرگی مقابلہ</span></h2>
-      <p class="intro"><span class="en">For students of the Department of Computer Science &amp; IT, University of Ladakh. Points you earn from <b>8 December</b> until <b>11:59 pm, Monday 15 December</b> count. Aim for at least <b>250 points</b>. The top five receive a certificate from the Head of Department, after the review team checks the entries.</span>
-         <span class="ur" lang="ur">شعبۂ کمپیوٹر سائنس و آئی ٹی، یونیورسٹی آف لداخ کے طلبہ کے لیے۔ <b>8 دسمبر</b> سے <b>پیر 15 دسمبر رات 11:59 بجے</b> تک کمائے گئے پوائنٹس شمار ہوں گے۔ کم از کم <b>250 پوائنٹس</b> کا ہدف رکھیں۔ جائزہ ٹیم کی جانچ کے بعد سرفہرست پانچ کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ دیا جائے گا۔</span></p>
+      <p class="intro"><span class="en">For students of the Department of Computer Science &amp; IT, University of Ladakh. Points you earn from <b>8 December</b> until <b>11:59 pm, Friday 11 December</b> count. Aim for at least <b>250 points</b>. The top five receive a certificate from the Head of Department, after the review team checks the entries.</span>
+         <span class="ur" lang="ur">شعبۂ کمپیوٹر سائنس و آئی ٹی، یونیورسٹی آف لداخ کے طلبہ کے لیے۔ <b>8 دسمبر</b> سے <b>جمعہ 11 دسمبر رات 11:59 بجے</b> تک کمائے گئے پوائنٹس شمار ہوں گے۔ کم از کم <b>250 پوائنٹس</b> کا ہدف رکھیں۔ جائزہ ٹیم کی جانچ کے بعد سرفہرست پانچ کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ دیا جائے گا۔</span></p>
       <div class="field">
         <label for="chNick"><span class="en">Your nickname (shown on the challenge board)</span><span class="ur" lang="ur">آپ کا عرفی نام (مقابلے کے بورڈ پر دکھایا جائے گا)</span></label>
         <input type="text" id="chNick" maxlength="24" dir="auto" autocomplete="nickname">
@@ -2660,7 +2660,7 @@
         else setBi(t, "🎓 UoL Challenge: " + pts + " / " + c.target + " points · " + leftText(left)[0] + " →",
                       "🎓 یو او ایل مقابلہ: " + c.target + " میں سے " + pts + " پوائنٹس · " + leftText(left)[1] + " ←");
       } else if (challengeOpen()) {
-        setBi(t, "🎓 Purgi Challenge for UoL Students, 8–11 Dec: join now →", "🎓 یو او ایل طلبہ کے لیے پرگی مقابلہ، 8-11 دسمبر: ابھی شامل ہوں ←");
+        setBi(t, "🎓 Purgi Challenge for UoL Students, 8–11 Dec: join now →", "🎓 یو او ایل طلبہ کے لیے پرگی مقابلہ، 8–11 دسمبر: ابھی شامل ہوں ←");
       } else { strip.classList.add("hidden"); return; }
       strip.appendChild(t);
       strip.classList.remove("hidden");
@@ -2672,7 +2672,7 @@
       const c = challengeInfo(), left = daysLeft();
       head.textContent = "";
       const t = document.createElement("div");
-      setBi(t, c.title + " · 8 Dec – 11:59 pm, 15 Dec", "یو او ایل طلبہ کے لیے پرگی مقابلہ · 8 دسمبر – 15 دسمبر رات 11:59");
+      setBi(t, c.title + " · 8 Dec – 11:59 pm, 11 Dec", "یو او ایل طلبہ کے لیے پرگی مقابلہ · 8 دسمبر – 11 دسمبر رات 11:59");
       t.querySelectorAll("span").forEach(function (sp) { sp.style.fontWeight = "700"; });
       head.appendChild(t);
       const st = document.createElement("div");

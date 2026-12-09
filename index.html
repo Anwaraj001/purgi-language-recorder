@@ -1591,11 +1591,20 @@
       return list;
     }
 
+    // UoL Challenge students get mostly sentences while the challenge runs (sentences give more
+    // speech per recording for the speech-recognition dataset). Everyone else: unchanged.
+    function sentenceFocus() {
+      try { return joined() && challengeOpen(); } catch (e) { return false; }
+    }
+    const FOCUS_SENTENCE = 6, FOCUS_WORD = 0.3;
+
     // Random choice that favours prompts few people have recorded; numbers 1–200 carry extra weight.
     function pickPrompt(candidates) {
       let total = 0;
+      const focus = sentenceFocus();
       const weights = candidates.map(function (p) {
-        const w = (Number(p.w) || 1) / (1 + (Number(p.c) || 0));
+        let w = (Number(p.w) || 1) / (1 + (Number(p.c) || 0));
+        if (focus) w *= (p.t === "sentence" ? FOCUS_SENTENCE : FOCUS_WORD);
         total += w;
         return w;
       });
@@ -1695,7 +1704,14 @@
         // Mixed: first a random topic (so no single large topic dominates), then a prompt in it.
         const byTopic = {};
         remaining.forEach(function (p) { (byTopic[p.d] = byTopic[p.d] || []).push(p); });
-        const topicCodes = Object.keys(byTopic);
+        let topicCodes = Object.keys(byTopic);
+        if (sentenceFocus()) {
+          // Challenge students: only topics that still have sentences left (unless none do).
+          const withSentences = topicCodes.filter(function (c) {
+            return byTopic[c].some(function (p) { return p.t === "sentence"; });
+          });
+          if (withSentences.length) topicCodes = withSentences;
+        }
         promptState.current = pickPrompt(byTopic[topicCodes[Math.floor(Math.random() * topicCodes.length)]]);
       } else {
         promptState.current = pickPrompt(remaining);

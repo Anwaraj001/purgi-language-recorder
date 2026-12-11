@@ -615,8 +615,8 @@
     <section class="card hidden" id="challengeCard">
       <div class="appbar"></div>
       <h2><span class="en">🎓 Purgi Challenge for UoL Students</span><span class="ur" lang="ur">یو او ایل طلبہ کے لیے پرگی مقابلہ</span></h2>
-      <p class="intro"><span class="en">For students of the Department of Computer Science &amp; IT, University of Ladakh. Points you earn from <b>8 December</b> until <b class="ch-end-en">11:59 pm, Friday 11 December</b> count. Aim for at least <b>250 points</b>. The top three receive a certificate from the Head of Department, after the review team checks the entries.</span>
-         <span class="ur" lang="ur">شعبۂ کمپیوٹر سائنس و آئی ٹی، یونیورسٹی آف لداخ کے طلبہ کے لیے۔ <b>8 دسمبر</b> سے <b class="ch-end-ur">جمعہ 11 دسمبر رات 11:59 بجے</b> تک کمائے گئے پوائنٹس شمار ہوں گے۔ کم از کم <b>250 پوائنٹس</b> کا ہدف رکھیں۔ جائزہ ٹیم کی جانچ کے بعد سرفہرست تین کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ دیا جائے گا۔</span></p>
+      <p class="intro"><span class="en">For students of the Department of Computer Science &amp; IT, University of Ladakh. Points you earn from <b>8 December</b> until <b class="ch-end-en">11:59 pm, Friday 11 December</b> count. Aim for at least <b>250 points</b>. The <span class="ch-prize-en">top three</span> receive a certificate from the Head of Department, after the review team checks the entries.</span>
+         <span class="ur" lang="ur">شعبۂ کمپیوٹر سائنس و آئی ٹی، یونیورسٹی آف لداخ کے طلبہ کے لیے۔ <b>8 دسمبر</b> سے <b class="ch-end-ur">جمعہ 11 دسمبر رات 11:59 بجے</b> تک کمائے گئے پوائنٹس شمار ہوں گے۔ کم از کم <b>250 پوائنٹس</b> کا ہدف رکھیں۔ جائزہ ٹیم کی جانچ کے بعد <span class="ch-prize-ur">سرفہرست تین</span> کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ دیا جائے گا۔</span></p>
       <div class="field">
         <label for="chNick"><span class="en">Your nickname (shown on the challenge board)</span><span class="ur" lang="ur">آپ کا عرفی نام (مقابلے کے بورڈ پر دکھایا جائے گا)</span></label>
         <input type="text" id="chNick" maxlength="24" dir="auto" autocomplete="nickname">
@@ -2677,6 +2677,16 @@
       const d = challengeDates(); if (!d) return;
       document.querySelectorAll(".ch-end-en").forEach(function (el) { el.textContent = d.endLongEn; });
       document.querySelectorAll(".ch-end-ur").forEach(function (el) { el.textContent = d.endLongUr; });
+      const pz = prizeWords();
+      document.querySelectorAll(".ch-prize-en").forEach(function (el) { el.textContent = "top " + pz[0]; });
+      document.querySelectorAll(".ch-prize-ur").forEach(function (el) { el.textContent = "سرفہرست " + pz[1]; });
+    }
+    // How many top students get a certificate (set from the admin page; 3 if not given).
+    function prizeWords() {
+      const c = challengeInfo(); const n = (c && Number(c.prizeTop)) || 3;
+      const en = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+      const ur = ["", "ایک", "دو", "تین", "چار", "پانچ", "چھ", "سات", "آٹھ", "نو", "دس"];
+      return [en[n] || String(n), ur[n] || String(n)];
     }
     function msLeft() {
       const c = challengeInfo(); if (!c) return 0;
@@ -2721,10 +2731,10 @@
       t.querySelectorAll("span").forEach(function (sp) { sp.style.fontWeight = "700"; });
       head.appendChild(t);
       const st = document.createElement("div");
-      if (c.ended || left < 0) setBi(st, "Final standings, subject to review. Top three: certificate from the Head of Department.",
-                                     "حتمی نتائج، جائزے سے مشروط۔ سرفہرست تین: صدرِ شعبہ کی طرف سے سرٹیفکیٹ۔");
-      else setBi(st, "Target: " + c.target + " points · " + leftText(left)[0] + " · Top three get a certificate from the Head of Department",
-                     "ہدف: " + c.target + " پوائنٹس · " + leftText(left)[1] + " · سرفہرست تین کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ");
+      if (c.ended || left < 0) setBi(st, "Final standings, subject to review. Top " + prizeWords()[0] + ": certificate from the Head of Department.",
+                                     "حتمی نتائج، جائزے سے مشروط۔ سرفہرست " + prizeWords()[1] + ": صدرِ شعبہ کی طرف سے سرٹیفکیٹ۔");
+      else setBi(st, "Target: " + c.target + " points · " + leftText(left)[0] + " · Top " + prizeWords()[0] + " get a certificate from the Head of Department",
+                     "ہدف: " + c.target + " پوائنٹس · " + leftText(left)[1] + " · سرفہرست " + prizeWords()[1] + " کو صدرِ شعبہ کی طرف سے سرٹیفکیٹ");
       head.appendChild(st);
       if (signed && joined()) {
         const me = document.createElement("div"); me.style.marginTop = "8px";

@@ -817,6 +817,7 @@
               <option value="">Choose · منتخب کریں</option>
               <option value="Kargil town">Kargil town · کرگل شہر</option>
               <option value="Sankoo valley">Sankoo valley · وادی سانکو</option>
+              <option value="Tambis–Kanoor valley">Tambis–Kanoor valley · وادی ٹمبس–کنور</option>
               <option value="Suru valley">Suru valley · وادی سورو</option>
               <option value="Barsoo valley">Barsoo valley · وادی برسو</option>
               <option value="Trespone">Trespone · ٹرسپون</option>
@@ -1576,7 +1577,8 @@
         (promptState.byDomain[p.d] = promptState.byDomain[p.d] || []).push(p);
       });
       promptState.done = new Set(result.done || []);
-      renderDomains();
+      if (promptState.wantTopics || !promptState.domains.length) renderDomains();
+      else startDomain(MIXED);
     }
 
     function doneCount(code) {
@@ -1591,29 +1593,49 @@
       return list;
     }
 
-    // UoL Challenge students get mostly sentences while the challenge runs (sentences give more
-    // speech per recording for the speech-recognition dataset). Everyone else: unchanged.
-    function sentenceFocus() {
-      try { return joined() && challengeOpen(); } catch (e) { return false; }
+    /*
+     * Choosing the next prompt, so that every prompt is spoken by many different people
+     * (6 at least, 8–10 ideally) while new vocabulary keeps coming in:
+     *  - Rhythm: five sentences, then one word (numbers count as words).
+     *  - 75% of picks come from prompts others have already started (1–10 speakers),
+     *    25% from fresh ones (0 speakers). Prompts with 11+ speakers come up only when
+     *    nothing else is left.
+     *  - Within a group, a weighted random choice (so people recording at the same time
+     *    get different prompts): 1–5 speakers weigh most, then 6–8, then 9–10.
+     */
+    const SENTENCES_PER_WORD = 5, STARTED_SHARE = 0.75;
+    function speakersOf(p) { return Number(p.s) || 0; }
+    function isSentenceP(p) { return p.t === "sentence"; }
+    function speakerWeight(n) {
+      if (n === 0) return 1;
+      if (n <= 5) return 4;
+      if (n <= 8) return 2.5;
+      if (n <= 10) return 1.2;
+      return 0.05;
     }
-    const FOCUS_SENTENCE = 6, FOCUS_WORD = 0.3;
-
-    // Random choice that favours prompts few people have recorded; numbers 1–200 carry extra weight.
-    function pickPrompt(candidates) {
+    function weightedPick(list) {
       let total = 0;
-      const focus = sentenceFocus();
-      const weights = candidates.map(function (p) {
-        let w = (Number(p.w) || 1) / (1 + (Number(p.c) || 0));
-        if (focus) w *= (p.t === "sentence" ? FOCUS_SENTENCE : FOCUS_WORD);
-        total += w;
-        return w;
+      const weights = list.map(function (p) {
+        let w = speakerWeight(speakersOf(p));
+        if (!isSentenceP(p)) w *= Number(p.w) || 1;      // core numbers & 1–200 a little more often among words
+        total += w; return w;
       });
       let r = Math.random() * total;
-      for (let i = 0; i < candidates.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return candidates[i];
-      }
-      return candidates[candidates.length - 1];
+      for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) return list[i]; }
+      return list[list.length - 1];
+    }
+    // Narrows the candidates step by step; a step is skipped when it would leave nothing.
+    function narrow(list, test) { const kept = list.filter(test); return kept.length ? kept : list; }
+    function pickPrompt(candidates) {
+      const wantWord = (promptState.sentencesInRow || 0) >= SENTENCES_PER_WORD;
+      let list = narrow(candidates, function (p) { return wantWord ? !isSentenceP(p) : isSentenceP(p); });
+      list = narrow(list, function (p) { return speakersOf(p) <= 10; });
+      const started = Math.random() < STARTED_SHARE;
+      list = narrow(list, function (p) { return started ? speakersOf(p) >= 1 : speakersOf(p) === 0; });
+      return weightedPick(list);
+    }
+    function countRhythm(p) {
+      promptState.sentencesInRow = isSentenceP(p) ? (promptState.sentencesInRow || 0) + 1 : 0;
     }
 
     function renderDomains() {
@@ -1684,6 +1706,7 @@
     }
 
     function startDomain(code) {
+      promptState.wantTopics = false;
       promptState.domain = code;
       promptState.current = null; promptState.history = []; promptState.ahead = [];
       nextPrompt();
@@ -1701,21 +1724,21 @@
       const remaining = all.filter(function (p) { return !promptState.done.has(p.id) && !promptState.skipped.has(p.id); });
       if (!remaining.length) { showTopicDone(); return; }
       if (code === MIXED) {
-        // Mixed: first a random topic (so no single large topic dominates), then a prompt in it.
+        // Mixed: decide sentence-or-word and started-or-fresh first, then a random topic that
+        // has such prompts (so no single large topic dominates), then a prompt in it.
+        const wantWord = (promptState.sentencesInRow || 0) >= SENTENCES_PER_WORD;
+        let pool = narrow(remaining, function (p) { return wantWord ? !isSentenceP(p) : isSentenceP(p); });
+        pool = narrow(pool, function (p) { return speakersOf(p) <= 10; });
+        const started = Math.random() < STARTED_SHARE;
+        pool = narrow(pool, function (p) { return started ? speakersOf(p) >= 1 : speakersOf(p) === 0; });
         const byTopic = {};
-        remaining.forEach(function (p) { (byTopic[p.d] = byTopic[p.d] || []).push(p); });
-        let topicCodes = Object.keys(byTopic);
-        if (sentenceFocus()) {
-          // Challenge students: only topics that still have sentences left (unless none do).
-          const withSentences = topicCodes.filter(function (c) {
-            return byTopic[c].some(function (p) { return p.t === "sentence"; });
-          });
-          if (withSentences.length) topicCodes = withSentences;
-        }
-        promptState.current = pickPrompt(byTopic[topicCodes[Math.floor(Math.random() * topicCodes.length)]]);
+        pool.forEach(function (p) { (byTopic[p.d] = byTopic[p.d] || []).push(p); });
+        const topicCodes = Object.keys(byTopic);
+        promptState.current = weightedPick(byTopic[topicCodes[Math.floor(Math.random() * topicCodes.length)]]);
       } else {
         promptState.current = pickPrompt(remaining);
       }
+      countRhythm(promptState.current);
       showPrompt(promptState.current);
     }
 
@@ -1758,7 +1781,7 @@
       promptsIn(promptState.domain).forEach(function (p) { promptState.skipped.delete(p.id); });
       nextPrompt();
     });
-    $("topicDoneChooseButton").addEventListener("click", showDomains);
+    $("topicDoneChooseButton").addEventListener("click", function () { promptState.wantTopics = true; showDomains(); });
     $("topicDoneMenuButton").addEventListener("click", showMode);
 
     $("skipButton").addEventListener("click", function () {
@@ -2208,7 +2231,8 @@
       back.textContent = "";
       const inner = document.createElement("span");
       inner.className = "inline-bi";
-      setBi(inner, "← Topics", "موضوعات");
+      if (promptState.domain === MIXED) setBi(inner, "Choose a topic instead", "موضوع خود چنیں");
+      else setBi(inner, "🎲 Back to mixed", "ملا جلا پر واپس");
       back.appendChild(inner);
       renderAppBars();
       $("contributionLink").value = personalLink(contributor);
@@ -2386,14 +2410,16 @@
     $("modePromptsButton").addEventListener("click", function () {
       if (!contributor || pending) return;
       clearRecording();
-      if (promptState.forId === contributor.id && promptState.domains.length && Date.now() - promptState.loadedAt < PROMPTS_FRESH_MS) renderDomains();
+      promptState.wantTopics = false;
+      if (promptState.forId === contributor.id && promptState.domains.length && Date.now() - promptState.loadedAt < PROMPTS_FRESH_MS) startDomain(MIXED);
       else loadPrompts();
     });
     $("modeOwnButton").addEventListener("click", function () { openContribution("own"); });
     $("modeCreativeButton").addEventListener("click", openCreative);
     $("contributionBackButton").addEventListener("click", function () {
       if (pending) return;
-      showDomains();
+      if (promptState.domain === MIXED) { promptState.wantTopics = true; showDomains(); }
+      else { promptState.wantTopics = false; clearRecording(); startDomain(MIXED); }
     });
     $("anotherButton").addEventListener("click", function () { openContribution(conMode === "unique" ? "unique" : "own"); });
     $("modeUniqueButton").addEventListener("click", function () { openContribution("unique"); });

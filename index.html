@@ -263,6 +263,7 @@
     .nick-box #nickText .ur { line-height:2; }
     .nick-box .linkbox input { font-size:16px; }
     .nick-box .linkbox button { font-size:15px; }
+    .roman-note { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:#fff7ed; border:1px solid #fed7aa; color:#7c2d12; }
     #contributionForm.mode-unique .own-only, #contributionForm:not(.mode-unique) .unique-only { display:none !important; }
     .challenge-strip {
       display:block; width:100%; text-align:center; margin:0 0 12px; padding:12px 14px; border-radius:12px;
@@ -768,6 +769,7 @@
         <h3 id="romanHeading"><span class="en">Type it in Purgi (in English letters) <span class="required">*</span></span><span class="ur" lang="ur">پُرگی میں لکھیں (انگریزی حروف میں) <span class="required">*</span></span></h3>
         <div class="field">
           <textarea id="roman" name="roman" class="roman-box" rows="2" maxlength="500" autocomplete="off" aria-labelledby="romanHeading" placeholder="✏️ Write it the way it sounds · جیسے بولا جاتا ہے ویسے لکھیں"></textarea>
+          <p id="romanUrduNote" class="small roman-note hidden" role="status"><span class="en">💡 This box is for English letters (e.g. "khoe minga"). For Urdu letters, use the "In Urdu script" box just below. You can still send it as it is.</span><span class="ur" lang="ur">💡 یہ خانہ انگریزی حروف کے لیے ہے (مثلاً "khoe minga")۔ اردو حروف کے لیے نیچے ”اردو رسم الخط میں“ والا خانہ استعمال کریں۔ آپ چاہیں تو اسے ایسے ہی بھیج سکتے ہیں۔</span></p>
         </div>
         <div class="field">
           <label for="persoArabic"><span class="en">In Urdu script (optional)</span><span class="ur" lang="ur">اردو رسم الخط میں (اختیاری)</span></label>
@@ -791,14 +793,12 @@
 
         <div id="meaningSection" class="step" data-step="conMeaning">
           <span class="step-num" aria-hidden="true"></span>
-          <h3><span class="en">Meaning <span class="required unique-only">*</span></span><span class="ur" lang="ur">مطلب <span class="required unique-only">*</span></span></h3>
-          <p class="small unique-only" style="margin-top:-6px"><span class="en">Give the meaning in English or Urdu (at least one).</span>
-             <span class="ur" lang="ur">مطلب انگریزی یا اردو میں لکھیں (کم از کم ایک)۔</span></p>
-          <p class="small own-only" style="margin-top:-6px"><span class="en">Give at least one: a meaning, or the Purgi entry in Urdu or Tibetan script.</span>
-             <span class="ur" lang="ur">کم از کم ایک ضرور دیں: مطلب، یا پُرگی اندراج اردو یا تبتی رسم الخط میں۔</span></p>
+          <h3><span class="en">Meaning <span class="required">*</span></span><span class="ur" lang="ur">مطلب <span class="required">*</span></span></h3>
+          <p class="small" style="margin-top:-6px"><span class="en">The English meaning is needed. A rough meaning is fine. Urdu / Hindi is optional.</span>
+             <span class="ur" lang="ur">انگریزی میں مطلب ضروری ہے۔ اندازاً مطلب کافی ہے۔ اردو / ہندی اختیاری ہے۔</span></p>
           <div class="grid">
             <div class="field">
-              <label for="english"><span class="en">English meaning</span><span class="ur" lang="ur">انگریزی میں مطلب</span></label>
+              <label for="english"><span class="en">English meaning <span class="required">*</span></span><span class="ur" lang="ur">انگریزی میں مطلب <span class="required">*</span></span></label>
               <textarea id="english" name="english" maxlength="500"></textarea>
             </div>
             <div class="field">
@@ -2155,13 +2155,17 @@
     /* ---------- Guided steps (JS): one apricot "do this now", green ✓ when done ---------- */
 
     function hasText(id) { return !!$(id).value.trim(); }
+
+    // A gentle note (never a block) when Urdu letters are typed in the Roman box (approved suggestion S-20261211-1429-R3).
+    $("roman").addEventListener("input", function () {
+      $("romanUrduNote").classList.toggle("hidden", !/[\u0600-\u06FF\u0750-\u077F]/.test(this.value));
+    });
     const STEP_RULES = {
       conWrite:   { done: function () { return hasText("roman"); },
                     hint: ["Type the Purgi first ↑", "پہلے پُرگی لکھیں"] },
       conMeaning: { done: function () {
-                      if (conMode === "unique") return hasText("english") || hasText("urduHindi");
-                      return hasText("english") || hasText("urduHindi") || hasText("persoArabic") || hasText("tibetan") || hasText("devanagari"); },
-                    hint: ["Give the meaning first ↑", "پہلے مطلب لکھیں"] },
+                      return hasText("english"); },
+                    hint: ["Give the English meaning first ↑", "پہلے انگریزی میں مطلب لکھیں"] },
       conRegion:  { done: function () { return hasText("region") && ($("region").value !== "Other" || hasText("regionOther")); },
                     hint: ["Choose the area first ↑", "پہلے علاقہ منتخب کریں"] },
       crBefore:   { done: function () { const f = $("creativeForm"); return !!(f.querySelector("input[name=authorship]:checked") && f.querySelector("input[name=publication]:checked")); },
@@ -2245,7 +2249,7 @@
     }
 
     function resetContributionForm() {
-      conForm.reset();
+      conForm.reset(); $("romanUrduNote").classList.add("hidden");
       clearRecording();
       $("audioData").value = "";
       $("audioData").disabled = true;
@@ -2282,8 +2286,8 @@
         $("roman").focus();
         return;
       }
-      if (conMode === "unique" && !val("english") && !val("urduHindi")) {
-        setStatus(conStatus, "bad", "Please give the meaning in English or Urdu.", "براہِ کرم مطلب انگریزی یا اردو میں لکھیں۔");
+      if (conMode !== "prompt" && !val("english")) {
+        setStatus(conStatus, "bad", "Please give the English meaning. A rough meaning is fine.", "براہِ کرم انگریزی میں مطلب لکھیں۔ اندازاً مطلب کافی ہے۔");
         $("english").focus();
         return;
       }
@@ -2291,11 +2295,6 @@
         setStatus(conStatus, "bad", "Please choose the area this word or phrase belongs to.",
           "براہِ کرم وہ علاقہ منتخب کریں جس سے یہ لفظ یا محاورہ تعلق رکھتا ہے۔");
         $(val("region") === "Other" ? "regionOther" : "region").focus();
-        return;
-      }
-      if (conMode === "own" && !val("english") && !val("urduHindi") && !val("tibetan") && !val("persoArabic") && !val("devanagari")) {
-        setStatus(conStatus, "bad", "Please give a meaning, or write the entry in Urdu or Tibetan script.",
-          "براہِ کرم مطلب لکھیں، یا اندراج اردو یا تبتی رسم الخط میں لکھیں۔");
         return;
       }
       if (mediaRecorder) {
